@@ -113,6 +113,5 @@ function add(p){for(let i=1;i<arguments.length;i++)if(arguments.item(i))p.append
   const wb=el("div","wheel-box","wheelBox"),wr=el("div","wheel-ring","ring"),wc=el("div","wheel-center");
   const st=el("span","","stText","Выбери скин");st.style.fontSize="11px";st.style.color="#9aa5b8";
   add(wc,st,el("div","chance","chText","0.00%"),el("div","st-sub","stSub","Удваиваем скин!"));
-</script>
-</body>
-</html>
+  add(wr,wc);add(wb,wr,add(el("div","track","track"),el("div","arrow")));
+  const sl=el("div","slots");
