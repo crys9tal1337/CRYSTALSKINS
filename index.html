@@ -99,12 +99,52 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 </style>
 </head>
 <body>
+<div class="fx-layer" id="fxLayer"></div>
+<div class="msg" id="msg"></div>
+<div class="app">
+<header><div class="logo">CRYSTAL<br>SKINS</div><div class="bal">💎 <b id="balEl">50.00</b> 👊</div><div><button class="btn-top" id="btnSnd">🔊</button> <button class="btn-top" id="btnAdd">+</button> <button class="btn-top" id="btnInv">🎒</button> <button class="btn-top" id="btnReset">🗑️</button></div></header>
+<div class="title-bar"><h2>АПГРЕЙДЕР</h2></div>
+<div class="brand">CRYSTALSKINS</div>
+<div class="wheel-box" id="wheelBox"><div class="wheel-ring" id="ring"><div class="wheel-center"><span style="font-size:11px;color:#9aa5b8" id="stText">Выбери скин</span><div class="chance" id="chText">0.00%</div><div class="st-sub" id="stSub">Удваиваем скин!</div></div></div><div class="track" id="track"><div class="arrow"></div></div></div>
+<div class="slots"><div class="slot" id="sLeft"><div class="slot-price" id="pLeft"></div><div id="iLeft"><span class="slot-ph">🔫</span></div><div class="slot-name" id="nLeft">Выберите скин из инвентаря</div></div><div class="slot" id="sRight"><div class="slot-price" id="pRight"></div><div id="iRight"><span class="slot-ph">🎯</span></div><div class="slot-name" id="nRight">Выберите желаемый скин</div></div></div>
 <div id="botZone"></div>
 </div>
 <div class="modal" id="modal"></div>
 <script>
-document.getElementById("botZone").innerHTML='<div class="actions" id="actRow"><button class="btn-up" id="upBtn" disabled>⌃ УЛУЧШИТЬ</button><button class="btn-take" id="takeBtn">ЗАБРАТЬ СКИН</button><button class="btn-fast" id="fBtn">⚡</button></div><div class="mults" id="mults"><button data-m="1.5">X1.5</button><button data-m="1.75">X1.75</button><button data-m="2">X2</button><button data-m="3">X3</button><button data-m="5">X5</button><button data-m="10">X10</button></div><div class="stats-box"><div class="stats-row"><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Попыток</span><div class="stat-val" id="stTotal">0</div></div><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Успешных</span><div class="stat-val" style="color:#3cb371" id="stWins">0</div></div><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Макс. дроп</span><div class="stat-val" style="color:#f1c40f" id="stBest">0.00</div></div></div><div class="hist-title">История апгрейдов</div><div class="hist-list" id="histList"></div></div>';
-document.getElementById("modal").innerHTML='<div class="modal-card"><div class="tabs"><button id="tCat">Все (113)</button><button id="tInv">Мои (<span id="cnt">0</span>)</button><button id="btnClose">✕</button></div><div class="search"><input id="q" placeholder="Поиск (AWP, AK-47, Knife, Gloves)..."><button id="btnSort">Цена ↑</button></div><div class="grid" id="grid"></div></div>';
+(function(){
+  const bz=document.getElementById("botZone");
+  bz.innerHTML="";
+  const act=document.createElement("div");act.className="actions";act.id="actRow";
+  [["btn-up","upBtn","⌃ УЛУЧШИТЬ",true],["btn-take","takeBtn","ЗАБРАТЬ СКИН",false],["btn-fast","fBtn","⚡",false]].forEach(function(x){
+    const b=document.createElement("button");b.className=x[0];b.id=x[1];b.textContent=x[2];if(x[3])b.disabled=true;act.appendChild(b);
+  });
+  const ml=document.createElement("div");ml.className="mults";ml.id="mults";
+  ["1.5","1.75","2","3","5","10"].forEach(function(m){const b=document.createElement("button");b.dataset.m=m;b.textContent="X"+m;ml.appendChild(b)});
+  const sb=document.createElement("div");sb.className="stats-box";
+  const sr=document.createElement("div");sr.className="stats-row";
+  [["Попыток","stTotal","0",""],["Успешных","stWins","0","#3cb371"],["Макс. дроп","stBest","0.00","#f1c40f"]].forEach(function(x){
+    const c=document.createElement("div");c.className="stat-cell";
+    const s=document.createElement("span");s.style.fontSize="10px";s.style.color="#9aa5b8";s.textContent=x[0];
+    const v=document.createElement("div");v.className="stat-val";v.id=x[1];v.textContent=x[2];if(x[3])v.style.color=x[3];
+    c.appendChild(s);c.appendChild(v);sr.appendChild(c);
+  });
+  const ht=document.createElement("div");ht.className="hist-title";ht.textContent="История апгрейдов";
+  const hl=document.createElement("div");hl.className="hist-list";hl.id="histList";
+  sb.appendChild(sr);sb.appendChild(ht);sb.appendChild(hl);
+  bz.appendChild(act);bz.appendChild(ml);bz.appendChild(sb);
+  const md=document.getElementById("modal"),mc=document.createElement("div");mc.className="modal-card";
+  const tb=document.createElement("div");tb.className="tabs";
+  const b1=document.createElement("button");b1.id="tCat";b1.textContent="Все (113)";
+  const b2=document.createElement("button");b2.id="tInv";b2.append("Мои (");const sp=document.createElement("span");sp.id="cnt";sp.textContent="0";b2.appendChild(sp);b2.append(")");
+  const b3=document.createElement("button");b3.id="btnClose";b3.textContent="✕";
+  tb.appendChild(b1);tb.appendChild(b2);tb.appendChild(b3);
+  const sc=document.createElement("div");sc.className="search";
+  const inp=document.createElement("input");inp.id="q";inp.placeholder="Поиск (AWP, AK-47, Knife, Gloves)...";
+  const bs=document.createElement("button");bs.id="btnSort";bs.textContent="Цена ↑";
+  sc.appendChild(inp);sc.appendChild(bs);
+  const gr=document.createElement("div");gr.className="grid";gr.id="grid";
+  mc.appendChild(tb);mc.appendChild(sc);mc.appendChild(gr);md.appendChild(mc);
+})();
 const C=new Array("#b0c3d9","#5e98d9","#4b69ff","#d32ce6","#eb4b4b","#ffd700");
 const SEP=String.fromCharCode(32,124,32);
 const skinList=[
@@ -247,4 +287,39 @@ function drawSlots(){
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved.n,true)};
-
+document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;if(v.trim().toUpperCase()==="CRYS9TAL"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 👊",true)}else{sfxLose();toast("Неверный код!",false)}};
+document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
+document.getElementById("btnInv").onclick=function(){openBox("inv")};
+document.getElementById("sLeft").onclick=function(){openBox("inv")};
+document.getElementById("sRight").onclick=function(){openBox("cat")};
+document.getElementById("tCat").onclick=function(){sfxClick();tab="cat";drawBox()};
+document.getElementById("tInv").onclick=function(){sfxClick();tab="inv";drawBox()};
+document.getElementById("btnClose").onclick=closeBox;
+document.getElementById("q").oninput=drawBox;
+document.getElementById("btnSort").onclick=function(){sfxClick();sortAsc=!sortAsc;document.getElementById("btnSort").textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
+document.getElementById("fBtn").onclick=function(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast"};
+document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x.p>left.p&&Math.abs(x.p-left.p*m)<d){d=Math.abs(x.p-left.p*m);best=x}});if(best){right=best;drawSlots()}};
+document.getElementById("upBtn").onclick=function(){
+  if(busy||!left||!right)return;busy=true;document.getElementById("upBtn").disabled=true;
+  const st=left,tg=right;inv=inv.filter(function(x){return x.uid!==st.uid});upd();
+  const ch=Math.min(Math.max((st.p/tg.p)*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
+  const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
+  rot+=(fast?2:5)*360+((stop-(rot%360)+360)%360);
+  const tr=document.getElementById("track");tr.style.transition="transform "+dur+"ms cubic-bezier(.12,.85,.22,1)";tr.style.transform="rotate("+rot+"deg)";
+  runTicks(dur);
+  setTimeout(function(){
+    busy=false;stats.total+=1;
+    if(win){
+      const w=Object.assign({uid:++uid},tg);inv.push(w);left=w;stats.wins+=1;if(tg.p>stats.best)stats.best=tg.p;
+      if(streak>0||hitGold){streak+=1;sfxGold();spawnSparks("gold");stats.hist.unshift({ok:true,st:streak,safe:false,from:st.n,to:tg.n,price:tg.p});pickNextX2();if(!right||right.p<=left.p){streak=0;right=null;toast("🔥 МАКС. СТРИК! "+tg.n+" в инвентаре",2)}else{toast("🔥 СТРИК "+streak+"x! Удваиваем дальше!",2)}}
+      else{right=null;sfxWin();spawnSparks("win");stats.hist.unshift({ok:true,st:0,safe:false,from:st.n,to:tg.n,price:tg.p});toast("УСПЕХ! "+tg.n,true)}
+    }else if(streak>0){const prevSt=streak;streak=0;inv.push(st);left=null;right=null;sfxSafe();spawnSparks("win");stats.hist.unshift({ok:false,st:prevSt,safe:true,from:st.n,to:tg.n,price:st.p});toast("🛡️ СТРИК ОКОНЧЕН! Забрали "+st.n,2)}
+    else{left=null;sfxLose();spawnSparks("lose");stats.hist.unshift({ok:false,st:0,safe:false,from:st.n,to:tg.n,price:tg.p});toast("НЕУДАЧА! Сгорело",false)}
+    stats.hist=stats.hist.slice(0,20);upd();drawSlots();
+  },dur+100);
+};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBox()});
+load();upd();drawSlots();
+</script>
+</body>
+</html>
