@@ -315,6 +315,10 @@ document.getElementById("upBtn").onclick=function(){
     stats.hist=stats.hist.slice(0,20);upd();drawSlots();
   },dur+100);
 };
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeBox();const pm=document.getElementById("promoMod");if(pm)pm.classList.remove("open")}
+  if(e.key==="Enter"&&document.activeElement&&document.activeElement.id==="pmIn")document.getElementById("pmOk").click();
+});
 load();upd();drawSlots();
 </script>
 </body>
