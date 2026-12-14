@@ -79,37 +79,24 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 .card-btns{display:flex;gap:4px;margin-top:auto}
 .card-btns button{flex:1;padding:6px;border:none;border-radius:4px;color:#fff;font-size:11px;font-weight:bold;cursor:pointer}
 .msg{position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:6px;font-weight:bold;font-size:13px;display:none;z-index:50;width:max-content}
-
 @media (min-width:860px){
   .app{max-width:1160px;display:grid;grid-template-columns:1fr 370px;grid-template-rows:auto auto auto 1fr;column-gap:20px;padding:0 20px 30px;background:#181b22}
   header{grid-column:1/-1;margin:0 -20px 10px;padding:12px 24px}
-  .logo{font-size:16px}
-  .bal{font-size:16px}
-  .btn-top{width:36px;height:36px;font-size:16px}
-  .title-bar{grid-column:1;padding:12px 0 0}
-  .brand{grid-column:1;font-size:22px;margin-bottom:18px}
+  .logo{font-size:16px}.bal{font-size:16px}.btn-top{width:36px;height:36px;font-size:16px}
+  .title-bar{grid-column:1;padding:12px 0 0}.brand{grid-column:1;font-size:22px;margin-bottom:18px}
   .wheel-box{grid-column:1;width:290px;height:290px;margin-bottom:24px}
-  .wheel-ring{width:244px;height:244px}
-  .wheel-center{width:186px;height:186px}
-  .chance{font-size:34px}
-  .chance.st-mode{font-size:42px}
+  .wheel-ring{width:244px;height:244px}.wheel-center{width:186px;height:186px}
+  .chance{font-size:34px}.chance.st-mode{font-size:42px}
   .slots{grid-column:1;gap:16px;padding:0;margin-bottom:16px}
-  .slot{height:200px;padding:14px}
-  .slot img{max-height:96px!important}
-  .slot-price{font-size:14px}
-  .slot-name{font-size:13px}
+  .slot{height:200px;padding:14px}.slot img{max-height:96px!important}.slot-price{font-size:14px}.slot-name{font-size:13px}
   .actions,.mults{grid-column:1;padding:0}
-  .btn-up,.btn-take{height:54px;font-size:15px}
-  .mults button{height:42px;font-size:13px}
+  .btn-up,.btn-take{height:54px;font-size:15px}.mults button{height:42px;font-size:13px}
   .stats-box{grid-column:2;grid-row:2/8;margin:14px 0 0;height:fit-content;max-height:calc(100vh - 95px);display:flex;flex-direction:column;padding:14px}
-  .hist-list{max-height:540px}
-  .modal-card{max-width:880px;height:82vh}
+  .hist-list{max-height:540px}.modal-card{max-width:880px;height:82vh}
   .grid{grid-template-columns:repeat(4,1fr);gap:12px;padding:14px}
-  .card-pic{height:86px}
-  .card-pic img{max-height:76px!important}
+  .card-pic{height:86px}.card-pic img{max-height:76px!important}
 }
 </style>
-
 </head>
 <body>
 <div class="fx-layer" id="fxLayer"></div>
@@ -120,12 +107,6 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 <div class="brand">CRYSTALSKINS</div>
 <div class="wheel-box" id="wheelBox"><div class="wheel-ring" id="ring"><div class="wheel-center"><span style="font-size:11px;color:#9aa5b8" id="stText">Выбери скин</span><div class="chance" id="chText">0.00%</div><div class="st-sub" id="stSub">Удваиваем скин!</div></div></div><div class="track" id="track"><div class="arrow"></div></div></div>
 <div class="slots"><div class="slot" id="sLeft"><div class="slot-price" id="pLeft"></div><div id="iLeft"><span class="slot-ph">🔫</span></div><div class="slot-name" id="nLeft">Выберите скин из инвентаря</div></div><div class="slot" id="sRight"><div class="slot-price" id="pRight"></div><div id="iRight"><span class="slot-ph">🎯</span></div><div class="slot-name" id="nRight">Выберите желаемый скин</div></div></div>
-<div class="actions" id="actRow"><button class="btn-up" id="upBtn" disabled>⌃ УЛУЧШИТЬ</button><button class="btn-take" id="takeBtn">ЗАБРАТЬ СКИН</button><button class="btn-fast" id="fBtn">⚡</button></div>
-<div class="mults" id="mults"><button data-m="1.5">X1.5</button><button data-m="1.75">X1.75</button><button data-m="2">X2</button><button data-m="3">X3</button><button data-m="5">X5</button><button data-m="10">X10</button></div>
-<div class="stats-box"><div class="stats-row"><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Попыток</span><div class="stat-val" id="stTotal">0</div></div><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Успешных</span><div class="stat-val" style="color:#3cb371" id="stWins">0</div></div><div class="stat-cell"><span style="font-size:10px;color:#9aa5b8">Макс. дроп</span><div class="stat-val" style="color:#f1c40f" id="stBest">0.00</div></div></div><div class="hist-title">История апгрейдов</div><div class="hist-list" id="histList"></div></div>
-</div>
-<div class="modal" id="modal"><div class="modal-card"><div class="tabs"><button id="tCat">Все (113)</button><button id="tInv">Мои (<span id="cnt">0</span>)</button><button id="btnClose">✕</button></div><div class="search"><input id="q" placeholder="Поиск (AWP, AK-47, Knife, Gloves)..."><button id="btnSort">Цена ↑</button></div><div class="grid" id="grid"></div></div></div>
-<script>
 const C=["#b0c3d9","#5e98d9","#4b69ff","#d32ce6","#eb4b4b","#ffd700"];
 const SEP=String.fromCharCode(32,124,32);
 const skinList=[
@@ -174,7 +155,7 @@ function makePic(x){
   const s=document.createElementNS(NS,"svg");s.setAttribute("width","90");s.setAttribute("height","52");s.setAttribute("viewBox","0 0 110 60");
   const p=document.createElementNS(NS,"path");p.setAttribute("d","M15 26h74l10-4v8H80l-6 18H62l4-18H44l-6 16H26l5-16H15z");p.setAttribute("fill",x.c);p.setAttribute("opacity","0.75");s.appendChild(p);return s;
 }
-const SAVE_KEY="CRYSTALSKINS_SAVE_V10";
+  const SAVE_KEY="CRYSTALSKINS_SAVE_V11";
 function defInv(){return [Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32))]}
 let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},actx=null;
 function tone(f,dur,type,vol,delay){
@@ -200,4 +181,70 @@ function spawnSparks(mode){
   const r=wb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=mode==="gold"?["#f1c40f","#f39c12","#fff","#e67e22"]:["#3cb371","#2ecc71","#fff","#a3e635"],cnt=mode==="gold"?34:22;
   for(let i=0;i<cnt;i++){
     const sp=document.createElement("div");sp.className="spark";const ang=(Math.PI*2*i)/cnt+Math.random()*0.2,dist=75+Math.random()*95;
-    sp.style.left=cx+"px";sp
+    sp.style.left=cx+"px";sp.style.top=cy+"px";sp.style.background=cols[i%cols.length];sp.style.setProperty("--dx",Math.cos(ang)*dist+"px");sp.style.setProperty("--dy",Math.sin(ang)*dist+"px");
+    fl.appendChild(sp);setTimeout(function(){sp.remove()},900);
+  }
+}
+function runTicks(dur){if(!sndOn)return;const steps=fast?9:24;for(let i=0;i<steps;i++){const prog=i/steps,t=dur*(1-Math.pow(1-prog,1.8));setTimeout(function(){if(busy)sfxTick()},t)}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({bal:bal,uid:uid,inv:inv,stats:stats,streak:streak,sndOn:sndOn}))}catch(e){}}
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);
+    if(typeof d.bal==="number")bal=d.bal;if(typeof d.uid==="number")uid=d.uid;if(typeof d.streak==="number")streak=d.streak;if(typeof d.sndOn==="boolean")sndOn=d.sndOn;
+    if(Array.isArray(d.inv)&&d.inv.length)inv=d.inv;
+    if(d.stats){stats.total=+d.stats.total||0;stats.wins=+d.stats.wins||0;stats.best=+d.stats.best||0;if(Array.isArray(d.stats.hist))stats.hist=d.stats.hist.slice(0,20)}
+    if(streak>0&&inv.length){left=inv.at(inv.length-1);pickNextX2()}
+  }catch(e){}
+}
+function fmt(n){return n>=1000?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)}
+function pickNextX2(){if(!left)return;let best=null,d=1e9;items.forEach(function(x){if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});if(best)right=best}
+function drawStats(){
+  document.getElementById("stTotal").textContent=stats.total;document.getElementById("stWins").textContent=stats.wins;document.getElementById("stBest").textContent=fmt(stats.best);
+  const hl=document.getElementById("histList");hl.innerHTML="";
+  if(!stats.hist.length){const em=document.createElement("div");em.style.fontSize="11px";em.style.color="#7d8799";em.style.textAlign="center";em.style.padding="8px";em.textContent="Пока пусто — сделай первый апгрейд";hl.appendChild(em);return}
+  stats.hist.forEach(function(h){
+    const row=document.createElement("div");row.className=h.safe?"hist-item safe":(h.ok?"hist-item":"hist-item lose");
+    const l=document.createElement("span");l.textContent=(h.safe?"🛡️ ":h.st?"🔥 "+h.st+"x ":h.ok?"✅ ":"❌ ")+h.from+" → "+h.to;
+    const r=document.createElement("b");r.textContent=h.safe?"Забрал скин":h.ok?"+"+fmt(h.price)+" 👊":"Сгорело";r.style.color=h.safe?"#f1c40f":h.ok?"#3cb371":"#e74c3c";
+    row.appendChild(l);row.appendChild(r);hl.appendChild(row);
+  });
+}
+function upd(){document.getElementById("balEl").textContent=fmt(bal);document.getElementById("cnt").textContent=inv.length;document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";drawStats();save()}
+function toast(t,ok){const m=document.getElementById("msg");m.textContent=t;m.style.background=ok===2?"#d35400":ok?"#3cb371":"#c0392b";m.style.display="block";setTimeout(function(){m.style.display="none"},2400)}
+function openBox(t){if(!busy&&streak===0){sfxClick();tab=t;document.getElementById("q").value="";document.getElementById("modal").classList.add("open");drawBox()}}
+function closeBox(){sfxClick();document.getElementById("modal").classList.remove("open")}
+function mkBtn(txt,bg,act,id){const b=document.createElement("button");b.textContent=txt;b.style.background=bg;b.dataset.a=act;b.dataset.i=id;return b}
+function drawBox(){
+  document.getElementById("tCat").className=tab==="cat"?"active":"";document.getElementById("tInv").className=tab==="inv"?"active":"";
+  const q=document.getElementById("q").value.toLowerCase(),g=document.getElementById("grid");g.innerHTML="";
+  (tab==="inv"?inv:items).slice().filter(function(x){return x.n.toLowerCase().indexOf(q)!==-1}).sort(function(a,b){return sortAsc?a.p-b.p:b.p-a.p}).forEach(function(x){
+    const d=document.createElement("div");d.className="card";d.style.borderBottomColor=x.c;
+    const pr=document.createElement("div");pr.style.fontSize="12px";pr.style.fontWeight="bold";pr.textContent=fmt(x.p)+" 👊";
+    const pic=document.createElement("div");pic.className="card-pic";pic.appendChild(makePic(x));
+    const nm=document.createElement("div");nm.style.fontSize="11px";nm.style.fontWeight="bold";nm.textContent=x.n;
+    const btns=document.createElement("div");btns.className="card-btns";
+    if(tab==="inv"){btns.appendChild(mkBtn("Взять","#2e8b57","L",x.uid));btns.appendChild(mkBtn("Продать","#485366","S",x.uid))}
+    else{btns.appendChild(mkBtn("Цель","#2e8b57","R",x.id));btns.appendChild(mkBtn("Купить","#2980b9","B",x.id))}
+    d.appendChild(pr);d.appendChild(pic);d.appendChild(nm);d.appendChild(btns);g.appendChild(d);
+  });
+}
+document.getElementById("grid").onclick=function(e){
+  const b=e.target.closest("button");if(!b)return;sfxClick();const a=b.dataset.a,i=+b.dataset.i;
+  if(a==="L"){left=inv.find(function(x){return x.uid===i});if(right&&right.p<=left.p)right=null;closeBox();drawSlots()}
+  if(a==="R"){const f=items.find(function(x){return x.id===i});if(left&&f.p<=left.p)return toast("Нужен скин дороже",false);right=f;closeBox();drawSlots()}
+  if(a==="B"){const f=items.find(function(x){return x.id===i});if(bal<f.p)return toast("Мало средств",false);bal-=f.p;inv.push(Object.assign({uid:++uid},f));upd();drawBox();toast("Куплено!",true)}
+  if(a==="S"){const idx=inv.findIndex(function(x){return x.uid===i});if(idx<0)return;if(left&&left.uid===i)left=null;bal+=inv.at(idx).p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
+};
+function setSlotPic(elId,item,ph){const box=document.getElementById(elId);box.innerHTML="";if(item)box.appendChild(makePic(item));else{const sp=document.createElement("span");sp.className="slot-ph";sp.textContent=ph;box.appendChild(sp)}}
+function drawSlots(){
+  const sL=document.getElementById("sLeft"),sR=document.getElementById("sRight"),wb=document.getElementById("wheelBox"),chEl=document.getElementById("chText"),stEl=document.getElementById("stText"),subEl=document.getElementById("stSub"),upB=document.getElementById("upBtn"),tkB=document.getElementById("takeBtn"),actR=document.getElementById("actRow");
+  sL.className=left?"slot active":"slot";sL.style.borderBottom=left?"3px solid "+left.c:"";document.getElementById("pLeft").textContent=left?fmt(left.p)+" 👊":"";setSlotPic("iLeft",left,"🔫");document.getElementById("nLeft").textContent=left?left.n:"Выберите скин из инвентаря";
+  sR.className=right?"slot active":"slot";sR.style.borderBottom=right?"3px solid "+right.c:"";document.getElementById("pRight").textContent=right?fmt(right.p)+" 👊":"";setSlotPic("iRight",right,"🎯");document.getElementById("nRight").textContent=right?right.n:"Выберите желаемый скин";
+  const ch=(left&&right)?Math.min(Math.max((left.p/right.p)*92,1),85):0;
+  if(streak>0){wb.classList.add("streak-on");stEl.textContent="Стрик";chEl.textContent=streak+"x";chEl.className="chance st-mode";subEl.textContent="Шанс "+ch.toFixed(2)+"% • Удваиваем скин!";subEl.classList.add("on");upB.textContent="⌃ УЛУЧШИТЬ СКИН";tkB.classList.add("on");actR.classList.add("has-take")}
+  else{wb.classList.remove("streak-on");stEl.textContent=ch>0?"Шанс успеха":"Выбери скин";chEl.textContent=ch.toFixed(2)+"%";chEl.className="chance";subEl.classList.remove("on");upB.textContent="⌃ УЛУЧШИТЬ";tkB.classList.remove("on");actR.classList.remove("has-take")}
+  const deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
+  document.getElementById("ring").style.background=deg>0?"conic-gradient(from 180deg,#3cb371 0deg "+g1+"deg,#f1c40f "+g1+"deg "+g2+"deg,#3cb371 "+g2+"deg "+deg+"deg,#2b323e "+deg+"deg)":"conic-gradient(from 180deg,#3cb371 0deg,#2b323e 0deg)";
+  upB.disabled=!(left&&right);
+}
+document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
