@@ -233,7 +233,23 @@ function drawSlots(){
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved.n,true)};
-document.getElementById("btnAdd").onclick=function(){sfxClick();bal+=1000;upd();toast("+1,000.00 👊",true)};
+document.getElementById("btnAdd").onclick=function(){
+  sfxClick();
+  let pm=document.getElementById("promoMod");
+  if(!pm){
+    pm=document.createElement("div");pm.id="promoMod";pm.className="modal open";
+    pm.innerHTML='<div class="modal-card" style="height:auto;max-width:340px;padding:16px;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>ПОПОЛНЕНИЕ БАЛАНСА</b><button id="pmClose" style="background:none;border:none;color:#9aa5b8;font-size:18px;cursor:pointer">✕</button></div><input id="pmIn" placeholder="Введите код..." style="background:#181b22;border:1px solid #3a4354;color:#fff;padding:10px;border-radius:6px;font-size:14px;text-transform:uppercase"><button id="pmOk" style="background:#2e8b57;border:1px solid #3cb371;color:#fff;padding:10px;border-radius:6px;font-weight:bold;cursor:pointer">АКТИВИРОВАТЬ</button></div>';
+    document.body.appendChild(pm);
+    document.getElementById("pmClose").onclick=function(){sfxClick();pm.classList.remove("open")};
+    document.getElementById("pmOk").onclick=function(){
+      const v=document.getElementById("pmIn").value.trim().toUpperCase();
+      if(v==="CRYS9TAL"){bal+=1000;upd();sfxWin();pm.classList.remove("open");toast("Код принят! +1,000.00 👊",true)}
+      else{sfxLose();toast("Неверный код!",false)}
+    };
+  }
+  document.getElementById("pmIn").value="";pm.classList.add("open");
+};
+
 document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
 document.getElementById("sLeft").onclick=function(){openBox("inv")};
