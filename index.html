@@ -6,12 +6,13 @@
 <title>CRYSTALSKINS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-body{background:#181b22;color:#fff;display:flex;justify-content:center;overflow-x:hidden}
+body{background:#14171d;color:#fff;display:flex;justify-content:center;overflow-x:hidden}
 .app{width:100%;max-width:480px;min-height:100vh;background:#1e232c;padding-bottom:24px;position:relative}
 header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #384152}
 .logo{font-weight:900;font-size:14px;line-height:1.1}
 .bal{font-size:14px;font-weight:bold}
-.btn-top{background:#323a48;border:1px solid #485366;color:#fff;width:30px;height:30px;border-radius:5px;font-size:14px;cursor:pointer}
+.btn-top{background:#323a48;border:1px solid #485366;color:#fff;width:30px;height:30px;border-radius:5px;font-size:14px;cursor:pointer;transition:.15s}
+.btn-top:hover{background:#3f495a;border-color:#64748b}
 .title-bar{padding:12px 14px 4px}
 .brand{text-align:center;font-weight:900;font-size:18px;margin-bottom:14px;letter-spacing:1px}
 .wheel-box{position:relative;width:244px;height:244px;margin:0 auto 20px;border-radius:50%;border:2px dashed #4a5568;display:flex;align-items:center;justify-content:center;transition:.3s}
@@ -35,21 +36,24 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 .spark{position:absolute;width:7px;height:7px;border-radius:50%;animation:fly .85s cubic-bezier(.15,.85,.35,1) forwards}
 @keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px;margin-bottom:12px}
-.slot{background:#262c37;border:1px solid #3a4354;border-radius:6px;height:160px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;cursor:pointer}
+.slot{background:#262c37;border:1px solid #3a4354;border-radius:6px;height:160px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;cursor:pointer;transition:.15s}
+.slot:hover{border-color:#64748b;background:#2b323f}
 .slot-price{align-self:flex-start;font-size:12px;font-weight:bold}
 .slot-ph{font-size:36px;opacity:.4}
 .slot-name{font-size:11px;color:#9aa5b8}
 .slot.active .slot-name{color:#fff;font-weight:bold}
 .actions{display:grid;grid-template-columns:1fr 54px;gap:8px;padding:0 14px;margin-bottom:10px}
 .actions.has-take{grid-template-columns:1fr 1fr 48px}
-.btn-up{background:#2e8b57;border:1px solid #3cb371;color:#fff;font-weight:800;font-size:14px;height:50px;border-radius:6px;cursor:pointer}
-.btn-up:disabled{opacity:.4}
+.btn-up{background:#2e8b57;border:1px solid #3cb371;color:#fff;font-weight:800;font-size:14px;height:50px;border-radius:6px;cursor:pointer;transition:.15s}
+.btn-up:hover:not(:disabled){background:#359c62}
+.btn-up:disabled{opacity:.4;cursor:not-allowed}
 .btn-take{display:none;background:#2b323e;border:1px solid #f1c40f;color:#f1c40f;font-weight:800;font-size:13px;height:50px;border-radius:6px;cursor:pointer}
 .btn-take.on{display:block}
 .btn-fast{background:#282e39;border:1px solid #3a4354;color:#fff;font-size:20px;border-radius:6px;cursor:pointer}
 .btn-fast.on{border-color:#f1c40f;color:#f1c40f}
 .mults{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0 14px;margin-bottom:16px}
-.mults button{background:#282e39;border:1px solid #3a4354;color:#fff;height:38px;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer}
+.mults button{background:#282e39;border:1px solid #3a4354;color:#fff;height:38px;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer;transition:.15s}
+.mults button:hover{background:#343c4b;border-color:#64748b}
 .stats-box{margin:0 14px;background:#252b36;border:1px solid #384152;border-radius:8px;padding:10px}
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-bottom:10px}
 .stat-cell{background:#1e232c;padding:6px;border-radius:5px;border:1px solid #323a48}
@@ -69,12 +73,43 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 .search input{flex:1;background:#181b22;border:1px solid #3a4354;color:#fff;padding:8px;border-radius:5px;font-size:13px}
 .search button{background:#2b323e;border:1px solid #3a4354;color:#fff;padding:0 10px;border-radius:5px;font-size:12px;font-weight:bold;cursor:pointer}
 .grid{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto;align-content:start}
-.card{background:#2b323e;border:1px solid #3d4656;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;border-bottom-width:3px}
+.card{background:#2b323e;border:1px solid #3d4656;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;border-bottom-width:3px;transition:.15s}
+.card:hover{transform:translateY(-2px);border-color:#64748b}
 .card-pic{background:#343c4b;height:68px;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .card-btns{display:flex;gap:4px;margin-top:auto}
 .card-btns button{flex:1;padding:6px;border:none;border-radius:4px;color:#fff;font-size:11px;font-weight:bold;cursor:pointer}
 .msg{position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:6px;font-weight:bold;font-size:13px;display:none;z-index:50;width:max-content}
+
+@media (min-width:860px){
+  .app{max-width:1160px;display:grid;grid-template-columns:1fr 370px;grid-template-rows:auto auto auto 1fr;column-gap:20px;padding:0 20px 30px;background:#181b22}
+  header{grid-column:1/-1;margin:0 -20px 10px;padding:12px 24px}
+  .logo{font-size:16px}
+  .bal{font-size:16px}
+  .btn-top{width:36px;height:36px;font-size:16px}
+  .title-bar{grid-column:1;padding:12px 0 0}
+  .brand{grid-column:1;font-size:22px;margin-bottom:18px}
+  .wheel-box{grid-column:1;width:290px;height:290px;margin-bottom:24px}
+  .wheel-ring{width:244px;height:244px}
+  .wheel-center{width:186px;height:186px}
+  .chance{font-size:34px}
+  .chance.st-mode{font-size:42px}
+  .slots{grid-column:1;gap:16px;padding:0;margin-bottom:16px}
+  .slot{height:200px;padding:14px}
+  .slot img{max-height:96px!important}
+  .slot-price{font-size:14px}
+  .slot-name{font-size:13px}
+  .actions,.mults{grid-column:1;padding:0}
+  .btn-up,.btn-take{height:54px;font-size:15px}
+  .mults button{height:42px;font-size:13px}
+  .stats-box{grid-column:2;grid-row:2/8;margin:14px 0 0;height:fit-content;max-height:calc(100vh - 95px);display:flex;flex-direction:column;padding:14px}
+  .hist-list{max-height:540px}
+  .modal-card{max-width:880px;height:82vh}
+  .grid{grid-template-columns:repeat(4,1fr);gap:12px;padding:14px}
+  .card-pic{height:86px}
+  .card-pic img{max-height:76px!important}
+}
 </style>
+
 </head>
 <body>
 <div class="fx-layer" id="fxLayer"></div>
