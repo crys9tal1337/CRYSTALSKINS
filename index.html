@@ -12,7 +12,7 @@ body{background:#14171d;color:#fff;display:flex;justify-content:center;overflow-
 header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #384152}
 .logo{font-weight:900;font-size:14px;line-height:1.1}
 .bal{font-size:14px;font-weight:bold}
-.btn-top{background:#323a48;border:1px solid #485366;color:#fff;width:30px;height:30px;border-radius:5px;font-size:14px;cursor:pointer;transition:.15s}
+.btn-top{background:#323a48;border:1px solid #485366;color:#fff;width:30px;height:30px;border-radius:5px;font-size:14px;cursor:pointer;transition:.15s;margin-left:3px}
 .btn-top:hover{background:#3f495a;border-color:#64748b}
 .title-bar{padding:12px 14px 4px}
 .brand{text-align:center;font-weight:900;font-size:18px;margin-bottom:14px;letter-spacing:1px}
@@ -100,10 +100,27 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 </style>
 </head>
 <body>
-<div class="fx-layer" id="fxLayer"></div>
-<div class="msg" id="msg"></div>
-<div class="app">
-<header><div class="logo">CRYSTAL<br>SKINS</div><div class="bal">💎 <b id="balEl">50.00</b> 👊</div><div><button class="btn-top" id="btnSnd">🔊</button> <button class="btn-top" id="btnAdd">+</button> <button class="btn-top" id="btnInv">🎒</button> <button class="btn-top" id="btnReset">🗑️</button></div></header>
-<div class="title-bar"><h2>АПГРЕЙДЕР</h2></div>
-<div class="brand">CRYSTALSKINS</div>
-<div class="wheel-box" id="wheelBox"><div class="wheel-ring" id="ring"><div class="wheel-center"><span style="font-size:11px;color:#9aa5b8" id="stText">Выбери скин</span><div class="chance" id="chText">0.00%</div><div class="st-sub" id="stSub">Удваиваем скин!</div></div></div><div class="track" id="track"><div class="arrow"></div></div></div>
+<script>
+function el(tag,cls,id,txt){
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(id)e.id=id;
+  if(txt!==undefined)e.textContent=txt;
+  return e;
+}
+function add(p){
+  for(let i=1;i<arguments.length;i++)if(arguments.item(i))p.appendChild(arguments.item(i));
+  return p;
+}
+(function(){
+  const b=document.body;
+  const fx=el("div","fx-layer","fxLayer"),ms=el("div","msg","msg"),app=el("div","app");
+  const hd=el("header"),lg=el("div","logo");lg.append("CRYSTAL",el("br"),"SKINS");
+  const bl=el("div","bal");bl.append("💎 ",el("b","","balEl","50.00")," 👊");
+  const nav=add(el("div"),el("button","btn-top","btnSnd","🔊"),el("button","btn-top","btnAdd","+"),el("button","btn-top","btnInv","🎒"),el("button","btn-top","btnReset","🗑️"));
+  add(hd,lg,bl,nav);
+  const tb=add(el("div","title-bar"),el("h2","","","АПГРЕЙДЕР")),br=el("div","brand","","CRYSTALSKINS");
+  const wb=el("div","wheel-box","wheelBox"),wr=el("div","wheel-ring","ring"),wc=el("div","wheel-center");
+  const st=el("span","","stText","Выбери скин");st.style.fontSize="11px";st.style.color="#9aa5b8";
+  add(wc,st,el("div","chance","chText","0.00%"),el("div","st-sub","stSub","Удваиваем скин!"));
+  add(wr,wc);add(wb,wr,add(el("div","track","track"),el("div","arrow")));
