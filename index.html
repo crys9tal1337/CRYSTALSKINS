@@ -22,6 +22,10 @@ header{background:rgba(37,43,54,.85);padding:10px 14px;display:flex;justify-cont
 .wheel-box{position:relative;width:254px;height:254px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c3444,#161a22 78%);border:3px solid #353f52;box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 2px 10px rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;transition:.3s}
 .wheel-box::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed rgba(255,255,255,.14);pointer-events:none}
 .wheel-box.streak-on{border-color:#f1c40f;box-shadow:0 0 30px rgba(241,196,15,.5),inset 0 0 18px rgba(241,196,15,.2)}
+.wheel-box.jp-on{border-color:#a855f7;box-shadow:0 0 36px rgba(168,85,247,.75),inset 0 0 22px rgba(168,85,247,.3)}
+.wheel-box.jp-on .wheel-center{border-color:#a855f7;background:radial-gradient(circle at 50% 25%,#3b2059,#171324 82%)}
+.jp-badge{display:none;background:linear-gradient(90deg,#9333ea,#c084fc);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:10px;margin-top:3px;letter-spacing:.5px}
+.jp-badge.on{display:inline-block}
 .wheel-box.fx-win{animation:pW .55s ease;border-color:#3cb371;box-shadow:0 0 38px rgba(60,179,113,.9)}
 .wheel-box.fx-gold{animation:pG .7s ease;border-color:#f1c40f;box-shadow:0 0 46px #f1c40f}
 .wheel-box.fx-lose{animation:sL .45s ease;border-color:#e74c3c;box-shadow:0 0 34px rgba(231,76,60,.85)}
@@ -212,7 +216,7 @@ fetch(String.fromCharCode.apply(null,c2)).then(function(r){return r.json()}).the
 }
 const SAVE_KEY="CRYSTALSKINS_SAVE_V25";
 function defInv(){return new Array(Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32)))}
-let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},usedCodes=new Array(),actx=null;
+let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},usedCodes=new Array(),jp=null,actx=null;
 function tone(f,dur,type,vol,delay){
   if(!sndOn)return;
   try{
@@ -296,6 +300,16 @@ function drawSlots(){
   const sL=document.getElementById("sLeft"),sR=document.getElementById("sRight"),wb=document.getElementById("wheelBox"),chEl=document.getElementById("chText"),stEl=document.getElementById("stText"),subEl=document.getElementById("stSub"),upB=document.getElementById("upBtn"),tkB=document.getElementById("takeBtn"),actR=document.getElementById("actRow");
   sL.className=left?"slot active":"slot";sL.style.borderBottom=left?"3px solid "+left["c"]:"";document.getElementById("pLeft").textContent=left?fmt(left["p"])+" 👊":"";setSlotPic("iLeft",left,"🔫");document.getElementById("nLeft").textContent=left?left["n"]:"Выберите скин из инвентаря";
   sR.className=right?"slot active":"slot";sR.style.borderBottom=right?"3px solid "+right["c"]:"";document.getElementById("pRight").textContent=right?fmt(right["p"])+" 👊":"";setSlotPic("iRight",right,"🎯");document.getElementById("nRight").textContent=right?right["n"]:"Выберите желаемый скин";
+  if(jp){
+    wb.classList.remove("streak-on");wb.classList.add("jp-on");
+    stEl.textContent="JACKPOT • WIN "+jp["mult"]+"x";chEl.textContent=jp["spins"];chEl.className="chance st-mode";
+    subEl.textContent="Осталось круток • Жми для спина!";subEl.classList.add("on");
+    upB.textContent="🎰 КРУТИТЬ JACKPOT ("+jp["spins"]+")";upB.disabled=false;
+    tkB.textContent="ПРОПУСТИТЬ ⏩";tkB.classList.add("on");actR.classList.add("has-take");
+    document.getElementById("ring").style.background="conic-gradient(from 180deg,#a855f7 0deg 35deg,#262d3a 35deg 55deg,#f1c40f 55deg 85deg,#262d3a 85deg 110deg,#3cb371 110deg 145deg,#262d3a 145deg 175deg,#ec4899 175deg 200deg,#262d3a 200deg 230deg,#60a5fa 230deg 260deg,#262d3a 260deg 290deg,#f59e0b 290deg 315deg,#262d3a 315deg 360deg)";
+    return;
+  }
+  wb.classList.remove("jp-on");tkB.textContent="ЗАБРАТЬ СКИН";
   const ch=(left&&right)?Math.min(Math.max((left["p"]/right["p"])*92,1),85):0;
   if(streak>0){wb.classList.add("streak-on");stEl.textContent="Стрик";chEl.textContent=streak+"x";chEl.className="chance st-mode";subEl.textContent="Шанс "+ch.toFixed(2)+"% • Удваиваем скин!";subEl.classList.add("on");upB.textContent="⌃ УЛУЧШИТЬ СКИН";tkB.classList.add("on");actR.classList.add("has-take")}
   else{wb.classList.remove("streak-on");stEl.textContent=ch>0?"Шанс успеха":"Выбери скин";chEl.textContent=ch.toFixed(2)+"%";chEl.className="chance";subEl.classList.remove("on");upB.textContent="⌃ УЛУЧШИТЬ";tkB.classList.remove("on");actR.classList.remove("has-take")}
@@ -304,9 +318,43 @@ function drawSlots(){
   upB.disabled=!(left&&right);
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
-document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true)};
+function findByPrice(targetP){
+  let best=items.at(0),d=1e9;
+  items.forEach(function(x){if(Math.abs(x["p"]-targetP)<d){d=Math.abs(x["p"]-targetP);best=x}});
+  return best;
+}
+function rollJpStep(){
+  const pool=new Array(0,0,0,1,1,2,2,3,4,7,10,15);
+  const hit=pool.at(Math.floor(Math.random()*pool.length));
+  jp["spins"]-=1;
+  if(hit>0){
+    jp["mult"]+=hit;
+    const newSkin=findByPrice(jp["basePrice"]*jp["mult"]);
+    right=newSkin;
+    sfxGold();spawnSparks("gold");
+    toast("🎰 JACKPOT +"+hit+"x! Итого: "+jp["mult"]+"x ("+newSkin["n"]+")",2);
+  }else{sfxTick();toast("Мимо (?) • Осталось круток: "+jp["spins"],false)}
+  if(jp["spins"]<=0){
+    const finalSkin=findByPrice(jp["basePrice"]*jp["mult"]);
+    const won=Object.assign({uid:++uid},finalSkin);
+    inv.push(won);if(finalSkin["p"]>stats["best"])stats["best"]=finalSkin["p"];
+    stats["hist"].unshift({ok:true,st:jp["mult"],safe:false,from:jp["baseName"],to:finalSkin["n"],price:finalSkin["p"]});
+    stats["hist"]=stats["hist"].slice(0,20);
+    toast("🏆 JACKPOT ЗАВЕРШЁН ("+jp["mult"]+"x)! Получен: "+finalSkin["n"],true);
+    jp=null;left=won;right=null;sfxWin();spawnSparks("gold");
+  }
+}
+document.getElementById("takeBtn").onclick=function(){
+  if(busy)return;
+  if(jp){
+    sfxClick();
+    while(jp&&jp["spins"]>0)rollJpStep();
+    upd();drawSlots();return;
+  }
+  if(streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true);
+};
 document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v!==null){const c=v.trim().toUpperCase();if(c==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 👊",true)}else if(c==="NEKRO"||c==="KOT"){if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}else{usedCodes.push(c);bal+=3000;upd();sfxWin();toast("Код "+c+" принят! +3,000.00 👊",true)}}else{sfxLose();toast("Неверный код!",false)}}};
-document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
+document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;jp=null;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
 document.getElementById("sLeft").onclick=function(){openBox("inv")};
 document.getElementById("sRight").onclick=function(){openBox("cat")};
@@ -316,9 +364,18 @@ document.getElementById("btnClose").onclick=closeBox;
 document.getElementById("q").oninput=drawBox;
 document.getElementById("btnSort").onclick=function(){sfxClick();sortAsc=!sortAsc;document.getElementById("btnSort").textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
 document.getElementById("fBtn").onclick=function(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast"};
-document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*m)<d){d=Math.abs(x["p"]-left["p"]*m);best=x}});if(best){right=best;drawSlots()}};
+document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0||jp)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*m)<d){d=Math.abs(x["p"]-left["p"]*m);best=x}});if(best){right=best;drawSlots()}};
 document.getElementById("upBtn").onclick=function(){
-  if(busy||!left||!right)return;busy=true;document.getElementById("upBtn").disabled=true;
+  if(busy)return;
+  if(jp){
+    busy=true;document.getElementById("upBtn").disabled=true;
+    const dur=fast?450:1400;rot+=(fast?2:4)*360+Math.floor(Math.random()*360);
+    const tr=document.getElementById("track");tr.style.transition="transform "+dur+"ms cubic-bezier(.12,.85,.22,1)";tr.style.transform="rotate("+rot+"deg)";
+    runTicks(dur);
+    setTimeout(function(){busy=false;rollJpStep();upd();drawSlots()},dur+80);
+    return;
+  }
+  if(!left||!right)return;busy=true;document.getElementById("upBtn").disabled=true;
   const st=left,tg=right;inv=inv.filter(function(x){return x["uid"]!==st["uid"]});upd();
   const ch=Math.min(Math.max((st["p"]/tg["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
   const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
@@ -328,9 +385,17 @@ document.getElementById("upBtn").onclick=function(){
   setTimeout(function(){
     busy=false;stats["total"]+=1;
     if(win){
-      const w=Object.assign({uid:++uid},tg);inv.push(w);left=w;stats["wins"]+=1;if(tg["p"]>stats["best"])stats["best"]=tg["p"];
-      if(streak>0||hitGold){streak+=1;sfxGold();spawnSparks("gold");stats["hist"].unshift({ok:true,st:streak,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});pickNextX2();if(!right||right["p"]<=left["p"]){streak=0;right=null;toast("🔥 МАКС. СТРИК! "+tg["n"]+" в инвентаре",2)}else{toast("🔥 СТРИК "+streak+"x! Удваиваем дальше!",2)}}
-             }else if(streak>0){const prevSt=streak;streak=0;inv.push(st);left=null;right=null;sfxSafe();spawnSparks("win");stats["hist"].unshift({ok:false,st:prevSt,safe:true,from:st["n"],to:tg["n"],price:st["p"]});toast("🛡️ СТРИК ОКОНЧЕН! Забрали "+st["n"],2)}
+      const w=Object.assign({uid:++uid},tg);stats["wins"]+=1;if(tg["p"]>stats["best"])stats["best"]=tg["p"];
+      if(streak===0&&hitGold&&Math.random()<0.12){
+        jp={spins:10,mult:1,basePrice:tg["p"],baseName:tg["n"]};
+        left=w;right=tg;sfxGold();spawnSparks("gold");
+        toast("💜 ДЖЕКПОТ! 10 БЕСПЛАТНЫХ КРУТОК!",2);
+      }else if(streak>0||hitGold){
+        inv.push(w);left=w;streak+=1;sfxGold();spawnSparks("gold");stats["hist"].unshift({ok:true,st:streak,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});pickNextX2();
+        if(!right||right["p"]<=left["p"]){streak=0;right=null;toast("🔥 МАКС. СТРИК! "+tg["n"]+" в инвентаре",2)}
+        else{toast("🔥 СТРИК "+streak+"x! Удваиваем дальше!",2)}
+      }else{inv.push(w);left=w;right=null;sfxWin();spawnSparks("win");stats["hist"].unshift({ok:true,st:0,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});toast("УСПЕХ! "+tg["n"],true)}
+    }else if(streak>0){const prevSt=streak;streak=0;inv.push(st);left=null;right=null;sfxSafe();spawnSparks("win");stats["hist"].unshift({ok:false,st:prevSt,safe:true,from:st["n"],to:tg["n"],price:st["p"]});toast("🛡️ СТРИК ОКОНЧЕН! Забрали "+st["n"],2)}
     else{left=null;sfxLose();spawnSparks("lose");stats["hist"].unshift({ok:false,st:0,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});toast("НЕУДАЧА! Сгорело",false)}
     stats["hist"]=stats["hist"].slice(0,20);upd();drawSlots();
   },dur+100);
