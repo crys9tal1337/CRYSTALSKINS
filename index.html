@@ -8,10 +8,13 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
 body{background:#14171d;color:#fff;display:flex;justify-content:center;overflow-x:hidden}
+body{background:radial-gradient(circle at 22% 18%,#182825 0%,#0f131a 48%,#090b10 100%);background-attachment:fixed}
+body{background:radial-gradient(circle at 22% 18%,#182825 0%,#0f131a 48%,#090b10 100%);background-attachment:fixed}
+body{background:radial-gradient(circle at 22% 18%,#182825 0%,#0f131a 48%,#090b10 100%);background-attachment:fixed}
 .bg-crys{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.crys{position:absolute;bottom:-50px;opacity:.14;animation:crysMove linear infinite}
-@keyframes crysMove{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(calc(-100vh - 90px)) rotate(360deg)}}
-.app{z-index:1;background:rgba(30,35,44,.88)}
+.crys{position:absolute;bottom:-60px;opacity:.22;filter:drop-shadow(0 0 8px currentColor);animation:crysMove linear infinite}
+@keyframes crysMove{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(calc(-100vh - 100px)) rotate(360deg)}}
+.app{z-index:1;background:linear-gradient(180deg,rgba(24,29,39,.72),rgba(17,21,29,.82))!important;backdrop-filter:blur(4px);box-shadow:0 0 50px rgba(0,0,0,.6)}
 .app{width:100%;max-width:480px;min-height:100vh;background:#1e232c;padding-bottom:24px;position:relative}
 header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #384152}
 .logo{font-weight:900;font-size:14px;line-height:1.1}
