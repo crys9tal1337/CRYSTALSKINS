@@ -147,8 +147,9 @@ function add(p){Array.from(arguments).slice(1).forEach(function(c){if(c)p.append
   const md=el("div","modal","modal"),mc=el("div","modal-card"),tabs=el("div","tabs");
   const tInv=el("button","","tInv");tInv.append("Мои (",el("span","","cnt","0"),")");
   add(tabs,el("button","","tCat","Все (113)"),tInv,el("button","","btnClose","✕"));
-  const inp=el("input","","q");inp.placeholder="Поиск (AWP, AK-47, Knife, Gloves)...";
-  const sc=add(el("div","search"),inp,el("button","","btnSort","Цена ↑"));
+  const inp=el("input","","q");inp.placeholder="Поиск (AWP, Knife)...";
+  const minInp=el("input","","minP");minInp.type="number";minInp.placeholder="От $";minInp.style.maxWidth="78px";
+  const sc=add(el("div","search"),inp,minInp,el("button","","btnSort","Цена ↑"));
   add(mc,tabs,sc,el("div","grid","grid"));add(md,mc);
   add(b,fx,ms,app,md);
 })();
@@ -266,7 +267,7 @@ function drawStats(){
 }
 function upd(){document.getElementById("balEl").textContent=fmt(bal);document.getElementById("cnt").textContent=inv.length;document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";drawStats();save()}
 function toast(t,ok){const m=document.getElementById("msg");m.textContent=t;m.style.background=ok===2?"#d35400":ok?"#3cb371":"#c0392b";m.style.display="block";setTimeout(function(){m.style.display="none"},2400)}
-function openBox(t){if(!busy&&streak===0){sfxClick();tab=t;document.getElementById("q").value="";document.getElementById("modal").classList.add("open");drawBox()}}
+function openBox(t){if(!busy&&streak===0){sfxClick();tab=t;document.getElementById("q").value="";document.getElementById("minP").value="";document.getElementById("modal").classList.add("open");drawBox()}}
 function closeBox(){sfxClick();document.getElementById("modal").classList.remove("open")}
 function mkBtn(txt,bg,act,id){const b=el("button","","",txt);b.style.background=bg;b.dataset.a=act;b.dataset.i=id;return b}
 let visList=new Array(),visLim=120;
@@ -285,8 +286,8 @@ function renderChunk(){
 }
 function drawBox(){
   document.getElementById("tCat").className=tab==="cat"?"active":"";document.getElementById("tInv").className=tab==="inv"?"active":"";
-  const q=document.getElementById("q").value.toLowerCase(),g=document.getElementById("grid");g.innerHTML="";g.scrollTop=0;visLim=120;
-  visList=(tab==="inv"?inv:items).slice().filter(function(x){return x["n"].toLowerCase().indexOf(q)!==-1}).sort(function(a,b){return sortAsc?a["p"]-b["p"]:b["p"]-a["p"]});
+    const q=document.getElementById("q").value.toLowerCase(),minV=+document.getElementById("minP").value||0,g=document.getElementById("grid");g.innerHTML="";g.scrollTop=0;visLim=120;
+  visList=(tab==="inv"?inv:items).slice().filter(function(x){return x["n"].toLowerCase().indexOf(q)!==-1&&x["p"]>=minV}).sort(function(a,b){return sortAsc?a["p"]-b["p"]:b["p"]-a["p"]});
   renderChunk();
 }
 document.getElementById("grid").onscroll=function(){const g=this;if(g.scrollTop+g.clientHeight>=g.scrollHeight-180&&visLim<visList.length){visLim+=120;renderChunk()}};
@@ -320,6 +321,7 @@ document.getElementById("tCat").onclick=function(){sfxClick();tab="cat";drawBox(
 document.getElementById("tInv").onclick=function(){sfxClick();tab="inv";drawBox()};
 document.getElementById("btnClose").onclick=closeBox;
 document.getElementById("q").oninput=drawBox;
+document.getElementById("minP").oninput=drawBox;
 document.getElementById("btnSort").onclick=function(){sfxClick();sortAsc=!sortAsc;document.getElementById("btnSort").textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
 document.getElementById("fBtn").onclick=function(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast"};
 document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*m)<d){d=Math.abs(x["p"]-left["p"]*m);best=x}});if(best){right=best;drawSlots()}};
