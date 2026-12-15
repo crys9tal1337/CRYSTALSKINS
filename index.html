@@ -165,18 +165,41 @@ const items=rawSkins.split(";").map(function(row,i){
 });
 const imgCache={};
 function normName(s){return s.toLowerCase().split("★").join("").split("(").at(0).trim()}
+function estPrice(s){
+  const nm=s["name"]||"",rn=(s["rarity"]&&s["rarity"]["name"])||"",lo=nm.toLowerCase();
+  const isKnife=nm.indexOf("★")!==-1||lo.indexOf("gloves")!==-1||lo.indexOf("wraps")!==-1;
+  let base=rn.indexOf("Consumer")!==-1?0.18:rn.indexOf("Industrial")!==-1?0.85:rn.indexOf("Mil-Spec")!==-1?4.5:rn.indexOf("Restricted")!==-1?18:rn.indexOf("Classified")!==-1?65:rn.indexOf("Covert")!==-1?240:rn.indexOf("Contraband")!==-1?15000:15;
+  if(isKnife)base=650;
+  if(lo.indexOf("karambit")!==-1||lo.indexOf("butterfly")!==-1||lo.indexOf("m9 bayonet")!==-1||lo.indexOf("sport gloves")!==-1||lo.indexOf("specialist gloves")!==-1)base*=2.6;
+  if(lo.indexOf("doppler")!==-1||lo.indexOf("fade")!==-1||lo.indexOf("lore")!==-1||lo.indexOf("marble")!==-1||lo.indexOf("crimson")!==-1||lo.indexOf("slaughter")!==-1||lo.indexOf("vice")!==-1||lo.indexOf("pandora")!==-1||lo.indexOf("hedge maze")!==-1)base*=1.9;
+  if(lo.indexOf("awp")!==-1||lo.indexOf("ak-47")!==-1||lo.indexOf("m4a1-s")!==-1||lo.indexOf("m4a4")!==-1||lo.indexOf("desert eagle")!==-1)base*=1.45;
+  let h=0;for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))%1000;
+  return Math.max(0.05,+(base*(0.7+(h/1000)*0.7)).toFixed(2));
+}
 function applyImages(list){
   if(!Array.isArray(list))return;
-  list.forEach(function(s){if(s&&s["name"]&&s["image"]){const k=normName(s["name"]);if(!imgCache[k])imgCache[k]=s["image"]}});
-  items.forEach(function(it){const u=imgCache[normName(it["q"])]||imgCache[normName(it["n"])]||"";if(u)it["img"]=u});
+  const known={};
+  items.forEach(function(it){known[normName(it["q"])]=it;known[normName(it["n"])]=it});
+  let nextId=items.length+1;
+  list.forEach(function(s){
+    if(!s||!s["name"]||!s["image"])return;
+    const k=normName(s["name"]);
+    if(!imgCache[k])imgCache[k]=s["image"];
+    if(known[k]){if(!known[k]["img"])known[k]["img"]=s["image"]}
+    else{
+      const rc=(s["rarity"]&&s["rarity"]["color"])||"#4b69ff";
+      const obj={id:nextId++,n:s["name"],q:s["name"],p:estPrice(s),c:rc,img:s["image"]};
+      items.push(obj);known[k]=obj;
+    }
+  });
   if(typeof inv!=="undefined"&&Array.isArray(inv))inv.forEach(function(it){const u=imgCache[normName(it["q"]||it["n"])]||"";if(u)it["img"]=u});
+  document.getElementById("tCat").textContent="Все ("+items.length+")";
   if(document.getElementById("modal").classList.contains("open"))drawBox();
   drawSlots();
 }
 const c1=new Array(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,47,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
 const c2=new Array(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,64,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
-fetch(String.fromCharCode.apply(null,c2)).then(function(r){return r.json()}).then(applyImages).catch(function(){fetch(String.fromCharCode.apply(null,c1)).then(function(r){return r.json()}).then(applyImages).catch(function(){})});
-function makePic(x){
+fetch(String.fromCharCode.apply(null,c2)).then(function(r){return r.json()}).then(applyImages).catch(function(){fetch(String.fromCharCode.apply(null,c1)).then(function(r){return r.json()}).then(applyImages).catch(function(){})});function makePic(x){
   const url=x["img"]||imgCache[normName(x["q"]||x["n"])]||"";
   if(url){const im=document.createElement("img");im.src=url;im.alt=x["n"];im.style.maxWidth="96%";im.style.maxHeight="62px";im.style.objectFit="contain";return im}
   const s=document.createElementNS("http://w3.org","svg");
