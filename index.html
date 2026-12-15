@@ -109,6 +109,7 @@ header{background:#252b36;padding:10px 14px;display:flex;justify-content:space-b
 </head>
 <body>
 <script>
+  window.onerror=function(m,u,l){alert("Ошибка в строке "+l+": "+m)};
 function el(tag,cls,id,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(id)e.id=id;if(txt!==undefined)e.textContent=txt;return e}
 function add(p){Array.from(arguments).slice(1).forEach(function(c){if(c)p.appendChild(c)});return p}
 (function(){
