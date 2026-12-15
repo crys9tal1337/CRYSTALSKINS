@@ -280,7 +280,7 @@ function renderChunk(){
     const nm=el("div","","",x["n"]);nm.style.fontSize="11px";nm.style.fontWeight="bold";
     const btns=el("div","card-btns");
     if(tab==="inv")add(btns,mkBtn("Взять","#2e8b57","L",x["uid"]),mkBtn("Продать","#485366","S",x["uid"]));
-    else{add(btns,mkBtn("Цель","#2e8b57","R",x["id"]),mkBtn("Купить","#2980b9","B",x["id"]));
+    else add(btns,mkBtn("Цель","#2e8b57","R",x["id"]),mkBtn("Купить","#2980b9","B",x["id"]));
     add(d,pr,pic,nm,btns);g.appendChild(d);
   });
 }
