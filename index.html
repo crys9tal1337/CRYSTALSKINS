@@ -333,8 +333,10 @@ document.getElementById("upBtn").onclick=function(){
   if(busy||!left||!right)return;busy=true;document.getElementById("upBtn").disabled=true;
   const st=left,tg=right;inv=inv.filter(function(x){return x["uid"]!==st["uid"]});upd();
   const ch=Math.min(Math.max((st["p"]/tg["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
-  const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
-    const tr=document.getElementById("track");
+  const tr=document.getElementById("track");
+  tr.style.position="absolute";
+  tr.style.top="0";tr.style.left="0";tr.style.width="100%";tr.style.height="100%";
+  tr.style.transformOrigin="50% 50%";
   const startRot=rot;
   const endRot=rot+(fast?2:5)*360+((stop-(rot%360)+360)%360);
   rot=endRot;
@@ -342,7 +344,8 @@ document.getElementById("upBtn").onclick=function(){
   function spinFrame(now){
     const p=Math.min((now-t0)/dur,1);
     const ease=1-Math.pow(1-p,3.2);
-    tr.style.transform="rotate("+(startRot+(endRot-startRot)*ease)+"deg)";
+    const cur=startRot+(endRot-startRot)*ease;
+    tr.setAttribute("style","position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;transform-origin:50% 50%;transform:rotate("+cur+"deg) !important");
     if(p<1)requestAnimationFrame(spinFrame);
   }
   requestAnimationFrame(spinFrame);
