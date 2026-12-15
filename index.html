@@ -196,6 +196,87 @@ function spawnSparks(mode){
   if(mode==="lose")return;
   const r=wb.getBoundingClientRect(),cx=r["left"]+r["width"]/2,cy=r["top"]+r["height"]/2,cols=mode==="gold"?new Array("#f1c40f","#f39c12","#fff","#e67e22"):new Array("#3cb371","#2ecc71","#fff","#a3e635"),cnt=mode==="gold"?34:22;
   for(let i=0;i<cnt;i++){
+    const sp=document.lot","sLeft"),el("div","slot-price","pLeft"),add(el("div","","iLeft"),el("span","slot-ph","","🔫")),el("div","slot-name","nLeft","Выберите скин из инвентаря"));
+  const sR=add(el("div","slot","sRight"),el("div","slot-price","pRight"),add(el("div","","iRight"),el("span","slot-ph","","🎯")),el("div","slot-name","nRight","Выберите желаемый скин"));
+  add(sl,sL,sR);
+  const upB=el("button","btn-up","upBtn","⌃ УЛУЧШИТЬ");upB.disabled=true;
+  const act=add(el("div","actions","actRow"),upB,el("button","btn-take","takeBtn","ЗАБРАТЬ СКИН"),el("button","btn-fast","fBtn","⚡"));
+  const ml=el("div","mults","mults");
+  new Array("1.5","1.75","2","3","5","10").forEach(function(m){const bt=el("button","","","X"+m);bt.dataset.m=m;ml.appendChild(bt)});
+  const sb=el("div","stats-box"),sr=el("div","stats-row");
+  new Array(new Array("Попыток","stTotal","0",""),new Array("Успешных","stWins","0","#3cb371"),new Array("Макс. дроп","stBest","0.00","#f1c40f")).forEach(function(x){
+    const sp=el("span","","",x.at(0));sp.style.fontSize="10px";sp.style.color="#9aa5b8";
+    const vl=el("div","stat-val",x.at(1),x.at(2));if(x.at(3))vl.style.color=x.at(3);
+    sr.appendChild(add(el("div","stat-cell"),sp,vl));
+  });
+  add(sb,sr,el("div","hist-title","","История апгрейдов"),el("div","hist-list","histList"));
+  add(app,hd,tb,br,wb,sl,act,ml,sb);
+  const md=el("div","modal","modal"),mc=el("div","modal-card"),tabs=el("div","tabs");
+  const tInv=el("button","","tInv");tInv.append("Мои (",el("span","","cnt","0"),")");
+  add(tabs,el("button","","tCat","Все (113)"),tInv,el("button","","btnClose","✕"));
+  const inp=el("input","","q");inp.placeholder="Поиск (AWP, AK-47, Knife, Gloves)...";
+  const sc=add(el("div","search"),inp,el("button","","btnSort","Цена ↑"));
+  add(mc,tabs,sc,el("div","grid","grid"));add(md,mc);
+  add(b,fx,ms,app,md);
+})();
+const C=new Array("#b0c3d9","#5e98d9","#4b69ff","#d32ce6","#eb4b4b","#ffd700");
+const SEP=String.fromCharCode(32,124,32);
+const rawSkins="PP-Bizon~Sand Dashed~0.05~0;Nova~Polar Mesh~0.06~0;UMP-45~Urban DDPAT~0.08~0;MP7~Forest DDPAT~0.10~0;Five-SeveN~Forest Night~0.12~0;P250~Sand Dune~0.15~0;Tec-9~Army Mesh~0.18~0;Dual Berettas~Colony~0.20~0;SG 553~Waves Perforated~0.25~0;Galil AR~Sage Spray~0.30~0;P90~Ash Wood~0.35~0;SSG 08~Blue Spruce~0.40~0;MAC-10~Silver~0.55~1;MAG-7~Metallic DDPAT~0.65~1;MP9~Orange Peel~0.80~1;Negev~Terrain~0.95~1;XM1014~Blue Steel~1.15~1;CZ75-Auto~Tuxedo~1.40~1;Glock-18~Candy Apple~1.80~1;AK-47~Safari Mesh~2.20~0;P2000~Amber Fade~2.80~2;R8 Revolver~Crimson Web~3.40~2;SCAR-20~Fragments~4.10~2;FAMAS~Grey Ghost~4.90~2;MP9~Rose Iron~5.80~2;M4A4~Magnesium~6.50~2;AWP~Pit Viper~7.40~2;USP-S~Guardian~8.50~2;M4A1-S~Nitro~9.80~2;AWP~Worm God~11.50~2;AK-47~Elite Build~13.00~2;Desert Eagle~Light Rail~14.80~2;Glock-18~Water Elemental~16.50~3;P90~Trigon~18.50~3;M4A4~Evil Daimyo~20.50~2;USP-S~Cortex~22.00~3;Desert Eagle~Conspiracy~24.50~3;AK-47~Phantom Disruptor~27.00~3;AWP~Atheris~29.50~2;M4A1-S~Decimator~33.00~3;Glock-18~Vogue~36.50~3;SSG 08~Dragonfire~41.00~4;Desert Eagle~Kumicho Dragon~46.00~3;M4A4~Desolate Space~52.00~3;AK-47~Frontside Misty~58.00~3;AWP~Fever Dream~64.00~3;USP-S~Neo-Noir~70.00~4;AK-47~Redline~78.00~3;USP-S~Monster Mashup~86.00~3;M4A1-S~Hyper Beast~95.00~4;M4A1-S~Player Two~110.00~4;AK-47~Neon Revolution~125.00~4;Desert Eagle~Code Red~140.00~4;M4A4~The Emperor~160.00~4;AWP~Wildfire~180.00~4;AWP~Asiimov~210.00~4;AK-47~Bloodsport~235.00~4;USP-S~Kill Confirmed~265.00~4;M4A1-S~Printstream~310.00~4;AK-47~Vulcan~360.00~4;★ Navaja Knife~Boreal Forest~115.00~5;★ Shadow Daggers~Ultraviolet~145.00~5;★ Gut Knife~Tiger Tooth~175.00~5;Desert Eagle~Printstream~135.00~4;★ Falchion Knife~Slaughter~245.00~5;★ Bowie Knife~Lore~295.00~5;★ Huntsman Knife~Marble Fade~340.00~5;★ Ursus Knife~Crimson Web~390.00~5;★ Flip Knife~Gamma Doppler~520.00~5;★ Stiletto Knife~Fade~640.00~5;★ Nomad Knife~Case Hardened~580.00~5;★ Bayonet~Autotronic~720.00~5;★ Talon Knife~Doppler~890.00~5;★ Skeleton Knife~Slaughter~1050.00~5;★ M9 Bayonet~Lore~1250.00~5;★ Karambit~Doppler~1480.00~5;★ Sport Gloves~Omega~1180.00~5;★ Specialist Gloves~Crimson Kimono~1650.00~5;★ Butterfly Knife~Fade~2850.00~5;AK-47~Hydroponic~2400.00~4;★ Karambit~Marble Fade~1950.00~5;M4A1-S~Knight~3200.00~4;★ Butterfly Knife~Tiger Tooth~2250.00~5;AWP~Medusa~4100.00~4;★ M9 Bayonet~Gamma Doppler~2600.00~5;★ Driver Gloves~King Snake~1850.00~5;AK-47~Fire Serpent~2900.00~4;★ Karambit~Fade~3400.00~5;★ Butterfly Knife~Doppler~3750.00~5;M4A1-S~Welcome to the Jungle~3950.00~4;★ Sport Gloves~Superconductor~4600.00~5;AWP~The Prince~5200.00~4;★ M9 Bayonet~Crimson Web~5800.00~5;★ Sport Gloves~Vice~6500.00~5;AK-47~Gold Arabesque~6100.00~4;★ Butterfly Knife~Gamma Doppler~7400.00~5;★ Sport Gloves~Hedge Maze~8900.00~5;AWP~Dragon Lore~11500.00~4;AWP~Gungnir~13800.00~4;AK-47~Wild Lotus~15500.00~4;★ Karambit~Gamma Doppler~17500.00~5;★ M9 Bayonet~Doppler~19500.00~5;★ Sport Gloves~Pandora's Box~22000.00~5;★ Karambit~Doppler~24500.00~5;M4A4~Howl~16800.00~4;★ Butterfly Knife~Marble Fade~4800.00~5;★ Butterfly Knife~Lore~6900.00~5;★ Butterfly Knife~Crimson Web~9200.00~5;AWP~Desert Hydra~4400.00~4;★ Karambit~Case Hardened~38000.00~5;★ M9 Bayonet~Case Hardened~55000.00~5;★ Karambit~Crimson Web~72000.00~5;★ Karambit~Case Hardened~100000.00~5";
+const items=rawSkins.split(";").map(function(row,i){
+  const r=row.split("~"),base=r.at(0)+SEP+r.at(1);
+  const nm=i===112?base+" (#387 Blue Gem)":i===110?base+" (Blue Gem)":i===109?base+" (Blue Gem)":i===103?base+" (Sapphire)":i===101?base+" (Ruby)":i===100?base+" (Emerald)":base;
+  return {id:i+1,n:nm,q:base,p:+r.at(2),c:C.at(+r.at(3)),img:""};
+});
+const imgCache={};
+function normName(s){return s.toLowerCase().split("★").join("").split("(").at(0).trim()}
+function applyImages(list){
+  if(!Array.isArray(list))return;
+  list.forEach(function(s){if(s&&s["name"]&&s["image"]){const k=normName(s["name"]);if(!imgCache[k])imgCache[k]=s["image"]}});
+  items.forEach(function(it){const u=imgCache[normName(it["q"])]||imgCache[normName(it["n"])]||"";if(u)it["img"]=u});
+  if(typeof inv!=="undefined"&&Array.isArray(inv))inv.forEach(function(it){const u=imgCache[normName(it["q"]||it["n"])]||"";if(u)it["img"]=u});
+  if(document.getElementById("modal").classList.contains("open"))drawBox();
+  drawSlots();
+}
+const c1=new Array(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,47,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
+const c2=new Array(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,64,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
+fetch(String.fromCharCode.apply(null,c2)).then(function(r){return r.json()}).then(applyImages).catch(function(){fetch(String.fromCharCode.apply(null,c1)).then(function(r){return r.json()}).then(applyImages).catch(function(){})});
+const NS=String.fromCharCode(104,116,116,112,58,47,47,119,119,119,46,119,51,46,111,114,103,47,50,48,48,48,47,115,118,103);
+function makePic(x){
+  const url=x["img"]||imgCache[normName(x["q"]||x["n"])]||"";
+  if(url){const im=document.createElement("img");im.src=url;im.alt=x["n"];im.style.maxWidth="96%";im.style.maxHeight="62px";im.style.objectFit="contain";return im}
+  const s=document.createElementNS("http://w3.org","svg");
+  s.setAttribute("width","92");s.setAttribute("height","52");s.setAttribute("viewBox","0 0 110 60");
+  const isK=x["n"].indexOf("★")!==-1,isG=x["n"].indexOf("Gloves")!==-1;
+  const d=isG?"M24 16h18v28H24zM68 16h18v28H68z":isK?"M18 36l48-22 24 4-44 26-28-4z":"M14 25h76l10-4v9H78l-6 18H60l4-18H44l-6 16H26l5-16H14z";
+  const p=document.createElementNS("http://w3.org","path");
+  p.setAttribute("d",d);p.setAttribute("fill",x["c"]);p.setAttribute("stroke","#fff");p.setAttribute("stroke-opacity","0.35");
+  s.appendChild(p);return s;
+}
+const SAVE_KEY="CRYSTALSKINS_SAVE_V22";
+function defInv(){return new Array(Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32)))}
+let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},actx=null;
+function tone(f,dur,type,vol,delay){
+  if(!sndOn)return;
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx["state"]==="suspended")actx.resume();
+    const t=actx["currentTime"]+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(actx["destination"]);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function sfxClick(){tone(520,0.04,"triangle",0.06)}
+function sfxTick(){tone(780,0.025,"square",0.035)}
+function sfxWin(){new Array(523,659,784,1046).forEach(function(f,i){tone(f,0.16,"triangle",0.09,i*0.06)})}
+function sfxGold(){new Array(587,740,880,1175,1480).forEach(function(f,i){tone(f,0.22,"sawtooth",0.08,i*0.055)})}
+function sfxSafe(){tone(440,0.12,"sine",0.08,0);tone(660,0.18,"triangle",0.09,0.09)}
+function sfxLose(){tone(220,0.18,"sawtooth",0.09,0);tone(145,0.28,"sawtooth",0.09,0.14)}
+function spawnSparks(mode){
+  const wb=document.getElementById("wheelBox"),fl=document.getElementById("fxLayer");
+  wb.classList.remove("fx-win","fx-gold","fx-lose");void wb.offsetWidth;wb.classList.add(mode==="gold"?"fx-gold":mode==="win"?"fx-win":"fx-lose");
+  if(mode==="lose")return;
+  const r=wb.getBoundingClientRect(),cx=r["left"]+r["width"]/2,cy=r["top"]+r["height"]/2,cols=mode==="gold"?new Array("#f1c40f","#f39c12","#fff","#e67e22"):new Array("#3cb371","#2ecc71","#fff","#a3e635"),cnt=mode==="gold"?34:22;
+  for(let i=0;i<cnt;i++){
     const sp=document.xed(2)}
 function pickNextX2(){if(!left)return;let best=null,d=1e9;items.forEach(function(x){if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});if(best)right=best}
 function drawStats(){
