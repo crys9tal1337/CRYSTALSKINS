@@ -180,7 +180,14 @@ function makePic(x){
   const url=x["img"]||imgCache[normName(x["q"]||x["n"])]||"";
   if(url){const im=document.createElement("img");im.src=url;im.alt=x["n"];im.style.maxWidth="96%";im.style.maxHeight="62px";im.style.objectFit="contain";return im}
   const s=document.createElementNS("http://w3.org","svg");
-  const SAVE_KEY="CRYSTALSKINS_SAVE_V25";
+  s.setAttribute("width","92");s.setAttribute("height","52");s.setAttribute("viewBox","0 0 110 60");
+  const isK=x["n"].indexOf("★")!==-1,isG=x["n"].indexOf("Gloves")!==-1;
+  const d=isG?"M24 16h18v28H24zM68 16h18v28H68z":isK?"M18 36l48-22 24 4-44 26-28-4z":"M14 25h76l10-4v9H78l-6 18H60l4-18H44l-6 16H26l5-16H14z";
+  const p=document.createElementNS("http://w3.org","path");
+  p.setAttribute("d",d);p.setAttribute("fill",x["c"]);p.setAttribute("stroke","#fff");p.setAttribute("stroke-opacity","0.35");
+  s.appendChild(p);return s;
+}
+const SAVE_KEY="CRYSTALSKINS_SAVE_V25";
 function defInv(){return new Array(Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32)))}
 let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},usedCodes=new Array(),actx=null;
 function tone(f,dur,type,vol,delay){
