@@ -199,11 +199,27 @@ let stats={total:0,wins:0,best:0,hist:[]};
 })();
 
 fetch("https://githubusercontent.com").then(r=>r.json()).then(data=>{
+  const TOP={
+    "awp | dragon lore":4850,"awp | gungnir":4600,"awp | the prince":3200,"awp | medusa":2350,
+    "awp | fade":1180,"awp | desert hydra":1950,"awp | lightning strike":580,"awp | oni taiji":490,
+    "ak-47 | wild lotus":5400,"ak-47 | gold arabesque":2600,"ak-47 | fire serpent":1150,
+    "ak-47 | hydroponic":1450,"ak-47 | x-ray":1350,"ak-47 | vulcan":420,"ak-47 | case hardened":310,
+    "m4a4 | howl":4400,"m4a1-s | welcome to the jungle":1850,"m4a1-s | knight":1650,
+    "m4a1-s | hot rod":920,"m4a1-s | blue phosphor":680,"m4a1-s | printstream":280,
+    "desert eagle | blaze":740,"glock-18 | fade":1490,"usp-s | kill confirmed":165,
+    "★ butterfly knife":1650,"★ karambit":1380,"★ m9 bayonet":1220,"★ skeleton knife":980,
+    "★ talon knife":840,"★ bayonet":690,"★ stiletto knife":620,"★ nomad knife":580,
+    "★ flip knife":460,"★ huntsman knife":390,"★ ursus knife":370,"★ classic knife":410,
+    "★ bowie knife":320,"★ falchion knife":270,"★ shadow daggers":210,"★ gut knife":195,"★ navaja knife":165,
+    "★ sport gloves":1450,"★ specialist gloves":980,"★ driver gloves":760,"★ moto gloves":540,
+    "★ hand wraps":480,"★ hydra gloves":290,"★ broken fang gloves":340,"★ bloodhound gloves":310
+  };
   const map={};PRESET.forEach(x=>map[x.n.toLowerCase()]=x);
-  const loaded=[];let nextId=100;
+  const loaded=[],seen={};let nextId=100;
   data.forEach(s=>{
     if(!s.name||!s.image)return;
     const key=s.name.toLowerCase();
+    if(seen[key])return;seen[key]=1;
     if(map[key]){map[key].img=s.image;return}
     const r=(s.rarity&&s.rarity.name)||"";
     let p=1.5,c="#4b69ff";
@@ -214,7 +230,13 @@ fetch("https://githubusercontent.com").then(r=>r.json()).then(data=>{
     else if(r.indexOf("Classified")!==-1){p=42.0;c="#d32ce6"}
     else if(r.indexOf("Covert")!==-1){p=145.0;c="#eb4b4b"}
     else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){p=890.0;c="#ffd700"}
-    p=+(p*(0.75+((nextId*37)%65)/100)).toFixed(2);
+
+    if(TOP[key]){p=TOP[key]}
+    else{
+      for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k];break}}
+      p=+(p*(0.72+((nextId*37)%75)/100)).toFixed(2);
+    }
+    if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
     loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
   });
   items=PRESET.concat(loaded);
