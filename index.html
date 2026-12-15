@@ -316,7 +316,6 @@ document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("
 document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
 document.getElementById("sLeft").onclick=function(){openBox("inv")};
-document.getElementById("sRight").onclick=function(){openBox("cat")};
 document.getElementById("tCat").onclick=function(){sfxClick();tab="cat";drawBox()};
 document.getElementById("tInv").onclick=function(){sfxClick();tab="inv";drawBox()};
 document.getElementById("btnClose").onclick=closeBox;
