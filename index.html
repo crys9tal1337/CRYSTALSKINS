@@ -290,6 +290,7 @@ function drawBox(){
   renderChunk();
 }
 document.getElementById("grid").onscroll=function(){const g=this;if(g.scrollTop+g.clientHeight>=g.scrollHeight-180&&visLim<visList.length){visLim+=120;renderChunk()}};
+  document.getElementById("grid").onclick=function(e){
   const b=e.target.closest("button");if(!b)return;sfxClick();const a=b.dataset.a,i=+b.dataset.i;
   if(a==="L"){left=inv.find(function(x){return x["uid"]===i});if(right&&right["p"]<=left["p"])right=null;closeBox();drawSlots()}
   if(a==="R"){const f=items.find(function(x){return x["id"]===i});if(left&&f["p"]<=left["p"])return toast("Нужен скин дороже",false);right=f;closeBox();drawSlots()}
