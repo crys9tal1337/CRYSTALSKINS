@@ -135,6 +135,70 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
   <div class="mults" id="mults">
     <button data-m="1.5">X1.5</button>
     <button data-m="1.75">X1.75</button>
+        <button data-m="2">X2</button>
+    <button data-m="3">X3</button>
+    <button data-m="5">X5</button>
+    <button data-m="10">X10</button>
+  </div>
+
+  <div class="bottom">
+    <div class="box">
+      <div class="stats-grid">
+        <div class="st-card"><span>Попыток</span><b id="stTot">0</b></div>
+        <div class="st-card"><span>Успешных</span><b id="stWin" style="color:#2ecc71">0</b></div>
+        <div class="st-card"><span>Макс. дроп</span><b id="stBest" style="color:#f1c40f">0.00</b></div>
+      </div>
+      <div class="hist-title">ИСТОРИЯ АПГРЕЙДОВ</div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="m-card">
+    <div class="m-head">
+      <div class="tabs">
+        <button id="tInv" class="active">Инвентарь</button>
+        <button id="tCat">Каталог скинов</button>
+      </div>
+      <button class="btn-top" id="btnClose">✕</button>
+    </div>
+    <div class="search">
+      <input id="q" placeholder="Поиск (AWP, Knife)...">
+      <input id="minP" type="number" placeholder="От 🪙" style="max-width:78px">
+      <button id="btnSort">Цена ↑</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY="crystalskins_rub_v2";
+const RATE=95;
+const PRESET=[
+  {id:1,n:"P250 | Sand Dune",p:45,c:"#b0c3d9"},
+  {id:2,n:"Glock-18 | Water Elemental",p:400,c:"#eb4b4b"},
+  {id:3,n:"M4A4 | Magnesium",p:620,c:"#4b69ff"},
+  {id:4,n:"M4A1-S | Nitro",p:930,c:"#8847ff"},
+  {id:5,n:"AK-47 | Redline",p:2350,c:"#eb4b4b"},
+  {id:6,n:"AWP | Asiimov",p:10900,c:"#eb4b4b"},
+  {id:7,n:"★ Karambit | Doppler",p:118000,c:"#ffd700"},
+  {id:8,n:"★ Butterfly Knife | Fade",p:232000,c:"#ffd700"}
+];
+let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
+let inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+let stats={total:0,wins:0,best:0,hist:new Array()};
+
+(function initCrys(){
+  const bg=document.getElementById("bgCrys");
+  for(let i=0;i<14;i++){
+    const s=document.createElement("div");s.className="crys";s.textContent="💎";
+    s.style.left=(Math.random()*96)+"%";s.style.fontSize=(14+Math.random()*18)+"px";
+    s.style.animationDuration=(14+Math.random()*16)+"s";s.style.animationDelay=(-Math.random()*20)+"s";
+    bg.appendChild(s);
+  }
+})();
+
 fetch(atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0J5TXlrZWwvQ1NHTy1BUEkvbWFpbi9wdWJsaWMvYXBpL2VuL3NraW5zLmpzb24=")).then(r=>r.json()).then(data=>{
   const TOP={
     "awp | dragon lore":4850,"awp | gungnir":4600,"awp | the prince":3200,"awp | medusa":2350,
