@@ -313,9 +313,7 @@ function drawSlots(){
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true)};
-document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v!==null){const c=v.trim().toUpperCase();if(c==="ADMIN777"){adm=!adm;rig="off";document.getElementById("btnAdm").style.display=adm?"inline-block":"none";upd();sfxGold();toast(adm?"👑 Режим Админа ВКЛЮЧЕН!":"Режим Админа выключен",2)}else if(c==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 $",true)}else if(c==="NEKRO"||c==="KOT"){if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}else{usedCodes.push(c);bal+=3000;upd();sfxWin();toast("Код "+c+" принят! +3,000.00 $",true)}}else{sfxLose();toast("Неверный код!",false)}}};
 document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v!==null){const c=v.trim().toUpperCase();if(c==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 $",true)}else if(c==="NEKRO"||c==="KOT"){if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}else{usedCodes.push(c);bal+=3000;upd();sfxWin();toast("Код "+c+" принят! +3,000.00 $",true)}}else{sfxLose();toast("Неверный код!",false)}}};
-};
 document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
 document.getElementById("sLeft").onclick=function(){openBox("inv")};
@@ -327,7 +325,7 @@ document.getElementById("q").oninput=drawBox;
 document.getElementById("minP").oninput=drawBox;
 document.getElementById("btnSort").onclick=function(){sfxClick();sortAsc=!sortAsc;document.getElementById("btnSort").textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
 document.getElementById("fBtn").onclick=function(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast"};
-document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*m)<d){d=Math.abs(x["p"]-left["p"]*m);best=x}});if(best){right=best;drawSlots()}};
+document.getElementById("mults").onclick=function(e){const b=e.target.closest("button");if(!b||busy||streak>0)return;if(!left)return toast("Выберите левый скин",false);sfxClick();const m=+b.dataset.m;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*m)<d){d=Math.abs(x["p"]-left["p"]*m);best=x}});if(best){right=best;drawSlots()};
 document.getElementById("upBtn").onclick=function(){
   if(busy||!left||!right)return;busy=true;document.getElementById("upBtn").disabled=true;
   const st=left,tg=right;inv=inv.filter(function(x){return x["uid"]!==st["uid"]});upd();
