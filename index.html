@@ -185,8 +185,31 @@ function applyImages(list){
     if(known[k]){if(!known[k]["img"])known[k]["img"]=s["image"]}
     else{
       const rc=(s["rarity"]&&s["rarity"]["color"])||"#4b69ff";
-const SAVE_KEY="CRYSTALSKINS_SAVE_V26";
-function defInv(){return new Array(Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32)))}
+      const obj={id:nextId++,n:s["name"],q:s["name"],p:estPrice(s),c:rc,img:s["image"]};
+      items.push(obj);known[k]=obj;
+    }
+  });
+  if(typeof inv!=="undefined"&&Array.isArray(inv))inv.forEach(function(it){const u=imgCache[normName(it["q"]||it["n"])]||"";if(u)it["img"]=u});
+  document.getElementById("tCat").textContent="Все ("+items.length+")";
+  if(document.getElementById("modal").classList.contains("open"))drawBox();
+  drawSlots();
+}
+const c1=new Array(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,47,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
+const c2=new Array(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,103,104,47,66,121,77,121,107,101,108,47,67,83,71,79,45,65,80,73,64,109,97,105,110,47,112,117,98,108,105,99,47,97,112,105,47,101,110,47,115,107,105,110,115,46,106,115,111,110);
+fetch(String.fromCharCode.apply(null,c2)).then(function(r){return r.json()}).then(applyImages).catch(function(){fetch(String.fromCharCode.apply(null,c1)).then(function(r){return r.json()}).then(applyImages).catch(function(){})});
+function makePic(x){
+  const url=x["img"]||imgCache[normName(x["q"]||x["n"])]||"";
+  if(url){const im=document.createElement("img");im.src=url;im.alt=x["n"];im.style.maxWidth="96%";im.style.maxHeight="62px";im.style.objectFit="contain";return im}
+  const ns=["http:","","www.w3.org","2000","svg"].join("/");
+  const s=document.createElementNS(ns,"svg");
+  s.setAttribute("width","92");s.setAttribute("height","52");s.setAttribute("viewBox","0 0 110 60");
+  const isK=x["n"].indexOf("★")!==-1,isG=x["n"].indexOf("Gloves")!==-1;
+  const d=isG?"M24 16h18v28H24zM68 16h18v28H68z":isK?"M18 36l48-22 24 4-44 26-28-4z":"M14 25h76l10-4v9H78l-6 18H60l4-18H44l-6 16H26l5-16H14z";
+  const p=document.createElementNS(ns,"path");
+  p.setAttribute("d",d);p.setAttribute("fill",x["c"]);p.setAttribute("stroke","#fff");p.setAttribute("stroke-opacity","0.35");
+  s.appendChild(p);return s;
+}
+const SAVE_KEY="CRYSTALSKINS_SAVE_V26";function defInv(){return new Array(Object.assign({uid:1},items.at(25)),Object.assign({uid:2},items.at(28)),Object.assign({uid:3},items.at(32)))}
 let bal=50,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,inv=defInv(),stats={total:0,wins:0,best:0,hist:new Array()},usedCodes=new Array(),actx=null;
 function tone(f,dur,type,vol,delay){
   if(!sndOn)return;
