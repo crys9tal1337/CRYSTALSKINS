@@ -299,19 +299,34 @@ document.getElementById("grid").onclick=function(e){
   if(a==="R"){const f=items.find(function(x){return x["id"]===i});if(left&&f["p"]<=left["p"])return toast("Нужен скин дороже",false);right=f;closeBox();drawSlots()}
   if(a==="B"){const f=items.find(function(x){return x["id"]===i});if(bal<f["p"])return toast("Мало средств",false);bal-=f["p"];inv.push(Object.assign({uid:++uid},f));upd();drawBox();toast("Куплено!",true)}
   if(a==="S"){const idx=inv.findIndex(function(x){return x["uid"]===i});if(idx<0)return;if(left&&left["uid"]===i)left=null;bal+=inv.at(idx)["p"];inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
-  if(a==="G"&&adm){const f=items.find(function(x){return x["id"]===i});inv.push(Object.assign({uid:++uid},f));upd();toast("👑 Выдано: "+f["n"],true)}
 };
-function setSlotPic(elId,item,ph){const box=document.getElementById(elId);box.innerHTML="";if(item)box.appendChild(makePic(item));else box.appendChild(el("span","slot-ph","",ph))}
+function setSlotPic(boxId,item,ph){const b=document.getElementById(boxId);b.innerHTML="";if(item)b.appendChild(makePic(item));else b.appendChild(el("span","slot-ph","",ph))}
+function pickNextX2(){
+  if(!left)return;
+  let best=null,d=1e9;
+  items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*2)<d){d=Math.abs(x["p"]-left["p"]*2);best=x}});
+  right=best;
+}
 function drawSlots(){
-  const sL=document.getElementById("sLeft"),sR=document.getElementById("sRight"),wb=document.getElementById("wheelBox"),chEl=document.getElementById("chText"),stEl=document.getElementById("stText"),subEl=document.getElementById("stSub"),upB=document.getElementById("upBtn"),tkB=document.getElementById("takeBtn"),actR=document.getElementById("actRow");
-  sL.className=left?"slot active":"slot";sL.style.borderBottom=left?"3px solid "+left["c"]:"";document.getElementById("pLeft").textContent=left?fmt(left["p"])+" $":"";setSlotPic("iLeft",left,"🔫");document.getElementById("nLeft").textContent=left?left["n"]:"Выберите скин из инвентаря";
-  sR.className=right?"slot active":"slot";sR.style.borderBottom=right?"3px solid "+right["c"]:"";document.getElementById("pRight").textContent=right?fmt(right["p"])+" $":"";setSlotPic("iRight",right,"🎯");document.getElementById("nRight").textContent=right?right["n"]:"Выберите желаемый скин";
-  const ch=(left&&right)?Math.min(Math.max((left["p"]/right["p"])*92,1),85):0;
-  if(streak>0){wb.classList.add("streak-on");stEl.textContent="Стрик";chEl.textContent=streak+"x";chEl.className="chance st-mode";subEl.textContent="Шанс "+ch.toFixed(2)+"% • Удваиваем скин!";subEl.classList.add("on");upB.textContent="⌃ УЛУЧШИТЬ СКИН";tkB.classList.add("on");actR.classList.add("has-take")}
-  else{wb.classList.remove("streak-on");stEl.textContent=ch>0?"Шанс успеха":"Выбери скин";chEl.textContent=ch.toFixed(2)+"%";chEl.className="chance";subEl.classList.remove("on");upB.textContent="⌃ УЛУЧШИТЬ";tkB.classList.remove("on");actR.classList.remove("has-take")}
-  const deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
-  document.getElementById("ring").style.background=deg>0?"conic-gradient(from 180deg,#3cb371 0deg "+g1+"deg,#f1c40f "+g1+"deg "+g2+"deg,#3cb371 "+g2+"deg "+deg+"deg,#2b323e "+deg+"deg)":"conic-gradient(from 180deg,#3cb371 0deg,#2b323e 0deg)";
-  upB.disabled=!(left&&right);
+  const pL=document.getElementById("pLeft"),nL=document.getElementById("nLeft"),pR=document.getElementById("pRight"),nR=document.getElementById("nRight");
+  pL.textContent=left?fmt(left["p"])+" $":"";nL.textContent=left?left["n"]:"Выберите скин из инвентаря";setSlotPic("iLeft",left,"🔫");
+  pR.textContent=right?fmt(right["p"])+" $":"";nR.textContent=right?right["n"]:"Выберите желаемый скин";setSlotPic("iRight",right,"🎯");
+  const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub"),tkBtn=document.getElementById("takeBtn"),slBox=document.getElementById("slotsBox");
+  wb.classList.toggle("streak-on",streak>0);
+  chEl.classList.toggle("st-mode",streak>0);
+  stSub.classList.toggle("on",streak>0);
+  if(streak>0){stSub.textContent="🔥 СТРИК "+streak+"x (X2)";tkBtn.classList.add("on");slBox.classList.add("has-take")}
+  else{tkBtn.classList.remove("on");slBox.classList.remove("has-take")}
+  if(left&&right){
+    const ch=Math.min(Math.max((left["p"]/right["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
+    chEl.textContent=ch.toFixed(2)+"%";
+    document.getElementById("ring").style.background="conic-gradient(from 180deg,#2ecc71 0deg "+g1+"deg,#ffd700 "+g1+"deg "+g2+"deg,#2ecc71 "+g2+"deg "+deg+"deg,#262d3a "+deg+"deg 360deg)";
+    document.getElementById("upBtn").disabled=busy;
+  }else{
+    chEl.textContent="0.00%";
+    document.getElementById("ring").style.background="conic-gradient(from 180deg,#3cb371 0deg,#262d3a 0deg)";
+    document.getElementById("upBtn").disabled=true;
+  }
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true)};
@@ -319,7 +334,6 @@ document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("
 document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
 document.getElementById("sLeft").onclick=function(){openBox("inv")};
-
 document.getElementById("sRight").onclick=function(){openBox("cat")};
 document.getElementById("tCat").onclick=function(){sfxClick();tab="cat";drawBox()};
 document.getElementById("tInv").onclick=function(){sfxClick();tab="inv";drawBox()};
@@ -334,7 +348,7 @@ document.getElementById("upBtn").onclick=function(){
   const st=left,tg=right;inv=inv.filter(function(x){return x["uid"]!==st["uid"]});upd();
   const ch=Math.min(Math.max((st["p"]/tg["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
   const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
-  const tr=document.getElementById("track");
+  const ar=document.querySelector(".arrow");
   const startRot=rot;
   const endRot=rot+(fast?2:5)*360+((stop-(rot%360)+360)%360);
   rot=endRot;
@@ -342,8 +356,17 @@ document.getElementById("upBtn").onclick=function(){
   function spinFrame(now){
     const p=Math.min((now-t0)/dur,1);
     const ease=1-Math.pow(1-p,3.2);
-    const cur=startRot+(endRot-startRot)*ease;
-    tr.setAttribute("style","position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;transform-origin:50% 50%;transform:rotate("+cur+"deg) !important");
+    const degCur=startRot+(endRot-startRot)*ease;
+    const rad=(degCur+90)*Math.PI/180;
+    const r=127;
+    const x=127+Math.cos(rad)*r;
+    const y=127+Math.sin(rad)*r;
+    if(ar){
+      ar.style.left=x+"px";
+      ar.style.top=y+"px";
+      ar.style.bottom="auto";
+      ar.style.transform="translate(-50%,-50%) rotate("+degCur+"deg)";
+    }
     if(p<1)requestAnimationFrame(spinFrame);
   }
   requestAnimationFrame(spinFrame);
