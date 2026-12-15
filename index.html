@@ -206,7 +206,7 @@ fetch("https://githubusercontent.com").then(r=>r.json()).then(data=>{
     const key=s.name.toLowerCase();
     if(map[key]){map[key].img=s.image;return}
     const r=(s.rarity&&s.rarity.name)||"";
-    let p=1.2,c="#4b69ff";
+    let p=1.5,c="#4b69ff";
     if(r.indexOf("Consumer")!==-1){p=0.35;c="#b0c3d9"}
     else if(r.indexOf("Industrial")!==-1){p=0.95;c="#5e98d9"}
     else if(r.indexOf("Mil-Spec")!==-1){p=2.8;c="#4b69ff"}
@@ -218,7 +218,9 @@ fetch("https://githubusercontent.com").then(r=>r.json()).then(data=>{
     loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
   });
   items=PRESET.concat(loaded);
+  inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
   drawSlots();
+  if(document.getElementById("modal").classList.contains("open"))drawBox();
 }).catch(()=>{});
 
 function fmt(n){return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
