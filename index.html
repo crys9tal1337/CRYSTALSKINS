@@ -344,7 +344,7 @@ document.getElementById("upBtn").onclick=function(){
       }else{right=null;sfxWin();spawnSparks("win");stats["hist"].unshift({ok:true,st:0,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});toast("УСПЕХ! "+tg["n"],true)}
     }else if(streak>0){const prevSt=streak;streak=0;inv.push(st);left=null;right=null;sfxSafe();spawnSparks("win");stats["hist"].unshift({ok:false,st:prevSt,safe:true,from:st["n"],to:tg["n"],price:st["p"]});toast("🛡️ СТРИК ОКОНЧЕН! Забрали "+st["n"],2)}
     else{left=null;sfxLose();spawnSparks("lose");stats["hist"].unshift({ok:false,st:0,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});toast("НЕУДАЧА! Сгорело",false)}
-    stats["hist"]=stats["hist"].slice(0,20);upd();drawSlots();
+        stats["hist"]=stats["hist"].slice(0,20);upd();drawSlots();
   },dur+100);
 };
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBox()});
