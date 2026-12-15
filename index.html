@@ -114,12 +114,13 @@ function add(p){Array.from(arguments).slice(1).forEach(function(c){if(c)p.append
 (function(){
   const b=document.body,fx=el("div","fx-layer","fxLayer"),ms=el("div","msg","msg"),app=el("div","app");
   const bgC=el("div","bg-crys");
-for(let i=0;i<16;i++){
+for(let i=0;i<24;i++){
   const cr=el("div","crys");
-  const sz=16+(i*7)%24,lft=(i*19+7)%96,dur=12+(i*5)%14,del=-(i*1.7);
-  cr.style.left=lft+"%";cr.style.width=sz+"px";cr.style.height=sz+"px";
+  const sz=18+(i*7)%26,lft=(i*17+3)%98,dur=13+(i*5)%15,del=-(i*1.4);
+  const col=i%3===0?"#3cb371":i%3===1?"#f1c40f":"#60a5fa";
+  cr.style.left=lft+"%";cr.style.width=sz+"px";cr.style.height=sz+"px";cr.style.color=col;
   cr.style.animationDuration=dur+"s";cr.style.animationDelay=del+"s";
-  cr.innerHTML='<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"><polygon points="12,1 22,9 12,23 2,9" fill="'+(i%3===0?"#3cb371":i%3===1?"#f1c40f":"#60a5fa")+'"/></svg>';
+  cr.innerHTML='<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"><polygon points="12,1 22,9 12,23 2,9" fill="'+col+'"/><polygon points="12,1 17,9 12,23 7,9" fill="#fff" fill-opacity="0.28"/><polygon points="2,9 22,9 12,12" fill="#fff" fill-opacity="0.18"/></svg>';
   bgC.appendChild(cr);
 }
 b.appendChild(bgC);
