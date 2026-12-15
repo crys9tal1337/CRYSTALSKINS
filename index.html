@@ -400,4 +400,9 @@ function drawSlots(){
 }
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBox()});
+load();upd();drawSlots();
+</script>
+</body>
+  </html>
     
