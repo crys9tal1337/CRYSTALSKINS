@@ -335,8 +335,15 @@ document.getElementById("upBtn").onclick=function(){
   const ch=Math.min(Math.max((st["p"]/tg["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
   const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
   rot+=(fast?2:5)*360+((stop-(rot%360)+360)%360);
-  const tr=document.getElementById("track");tr.style.transition="transform "+dur+"ms cubic-bezier(.12,.85,.22,1)";tr.style.transform="rotate("+rot+"deg)";
-  runTicks(dur);
+  const tr=document.getElementById("track");
+  tr.style.transformOrigin="50% 50%";
+  tr.style.transition="none";
+  void tr.offsetWidth;
+  requestAnimationFrame(function(){
+    tr.style.transition="transform "+dur+"ms cubic-bezier(.12,.85,.22,1)";
+    tr.style.transform="rotate("+rot+"deg)";
+  });
+runTicks(dur);
   setTimeout(function(){
     busy=false;stats["total"]+=1;
     if(win){
