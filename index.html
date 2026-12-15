@@ -234,15 +234,6 @@ function load(){
     if(d["stats"]){stats["total"]=+d["stats"]["total"]||0;stats["wins"]=+d["stats"]["wins"]||0;stats["best"]=+d["stats"]["best"]||0;if(Array.isArray(d["stats"]["hist"]))stats["hist"]=d["stats"]["hist"].slice(0,20)}
     if(streak>0&&inv.length){left=inv.at(inv.length-1);pickNextX2()}
   }catch(e){}
-}
-  try{
-    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);
-    if(typeof d["bal"]==="number")bal=d["bal"];if(typeof d["uid"]==="number")uid=d["uid"];if(typeof d["streak"]==="number")streak=d["streak"];if(typeof d["sndOn"]==="boolean")sndOn=d["sndOn"];
-    if(Array.isArray(d["inv"])&&d["inv"].length)inv=d["inv"];
-    if(d["stats"]){stats["total"]=+d["stats"]["total"]||0;stats["wins"]=+d["stats"]["wins"]||0;stats["best"]=+d["stats"]["best"]||0;if(Array.isArray(d["stats"]["hist"]))stats["hist"]=d["stats"]["hist"].slice(0,20)}
-    if(streak>0&&inv.length){left=inv.at(inv.length-1);pickNextX2()}
-  }catch(e){}
-}
 function fmt(n){return n>=1000?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2)}
 function pickNextX2(){if(!left)return;let best=null,d=1e9;items.forEach(function(x){if(x["p"]>left["p"]&&Math.abs(x["p"]-left["p"]*2)<d){d=Math.abs(x["p"]-left["p"]*2);best=x}});if(best)right=best}
 function drawStats(){
@@ -262,16 +253,7 @@ function openBox(t){if(!busy&&streak===0){sfxClick();tab=t;document.getElementBy
 function closeBox(){sfxClick();document.getElementById("modal").classList.remove("open")}
 function mkBtn(txt,bg,act,id){const b=el("button","","",txt);b.style.background=bg;b.dataset.a=act;b.dataset.i=id;return b}
 function drawBox(){
-  document.getElementById("btnAdd").onclick=function(){
-  sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;
-  const code=v.trim().toUpperCase();
-  if(code==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 👊",true);return}
-  if(code==="NEKRO"||code==="KOT"){
-    if(usedCodes.indexOf(code)!==-1){sfxLose();return toast("Код "+code+" уже использован!",false)}
-    usedCodes.push(code);bal+=3000;upd();sfxWin();toast("Код "+code+" принят! +3,000 👊",true);return;
-  }
-  sfxLose();toast("Неверный код!",false);
-};
+  document.getElementById("tCat").className=tab==="cat"?"active":"";document.getElementById("tInv").className=tab==="inv"?"active":"";
   const q=document.getElementById("q").value.toLowerCase(),g=document.getElementById("grid");g.innerHTML="";
   (tab==="inv"?inv:items).slice().filter(function(x){return x["n"].toLowerCase().indexOf(q)!==-1}).sort(function(a,b){return sortAsc?a["p"]-b["p"]:b["p"]-a["p"]}).forEach(function(x){
     const d=el("div","card");d.style.borderBottomColor=x["c"];
