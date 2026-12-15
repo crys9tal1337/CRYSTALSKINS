@@ -119,7 +119,6 @@ function add(p){Array.from(arguments).slice(1).forEach(function(c){if(c)p.append
   b.appendChild(bgC);
   const hd=el("header"),lg=el("div","logo");lg.append("CRYSTAL",el("br"),"SKINS");
   const bl=el("div","bal");bl.append("💎 ",el("b","","balEl","50.00")," $");
-    const btnAdm=el("button","btn-top","btnAdm","👑");btnAdm.style.display="none";btnAdm.style.borderColor="#f1c40f";
   const nav=add(el("div"),btnAdm,el("button","btn-top","btnSnd","🔊"),el("button","btn-top","btnAdd","+"),el("button","btn-top","btnInv","🎒"),el("button","btn-top","btnReset","🗑️"));
   add(hd,lg,bl,nav);
   const tb=add(el("div","title-bar"),el("h2","","","АПГРЕЙДЕР")),br=el("div","brand","","CRYSTALSKINS");
@@ -281,7 +280,7 @@ function renderChunk(){
     const nm=el("div","","",x["n"]);nm.style.fontSize="11px";nm.style.fontWeight="bold";
     const btns=el("div","card-btns");
     if(tab==="inv")add(btns,mkBtn("Взять","#2e8b57","L",x["uid"]),mkBtn("Продать","#485366","S",x["uid"]));
-    else{add(btns,mkBtn("Цель","#2e8b57","R",x["id"]),mkBtn("Купить","#2980b9","B",x["id"]));if(adm)btns.appendChild(mkBtn("+Взять","#d97706","G",x["id"]))}
+    else{add(btns,mkBtn("Цель","#2e8b57","R",x["id"]),mkBtn("Купить","#2980b9","B",x["id"]));
     add(d,pr,pic,nm,btns);g.appendChild(d);
   });
 }
@@ -315,15 +314,7 @@ function drawSlots(){
 document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("takeBtn").onclick=function(){if(busy||streak===0||!left)return;sfxSafe();const saved=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали в инвентарь: "+saved["n"],true)};
 document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v!==null){const c=v.trim().toUpperCase();if(c==="ADMIN777"){adm=!adm;rig="off";document.getElementById("btnAdm").style.display=adm?"inline-block":"none";upd();sfxGold();toast(adm?"👑 Режим Админа ВКЛЮЧЕН!":"Режим Админа выключен",2)}else if(c==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 $",true)}else if(c==="NEKRO"||c==="KOT"){if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}else{usedCodes.push(c);bal+=3000;upd();sfxWin();toast("Код "+c+" принят! +3,000.00 $",true)}}else{sfxLose();toast("Неверный код!",false)}}};
-document.getElementById("btnAdm").onclick=function(){
-  if(!adm)return;sfxClick();
-  const cmd=prompt("👑 ПАНЕЛЬ АДМИНА (подкрутка: "+rig+"):\n1 — Добавить баланс ($)\n2 — Обычный рандом (off)\n3 — 100% Победа (win)\n4 — 100% Стрик (gold)\n5 — 100% Джекпот x2-x10 (jp)\n0 — Выйти из админки");
-  if(cmd==="1"){const s=prompt("Сколько $ начислить?","50000");if(s!==null&&+s>0){bal+=+s;upd();sfxWin();toast("👑 +"+fmt(+s)+" $",true)}}
-  else if(cmd==="2"){rig="off";toast("👑 Режим: Обычный рандом",true)}
-  else if(cmd==="3"){rig="win";toast("👑 Подкрутка: 100% Победа",true)}
-  else if(cmd==="4"){rig="gold";toast("👑 Подкрутка: 100% Стрик",2)}
-  else if(cmd==="5"){rig="jp";toast("👑 Подкрутка: 100% Джекпот",2)}
-  else if(cmd==="0"){adm=false;rig="off";document.getElementById("btnAdm").style.display="none";toast("Режим Админа выключен",false)}
+document.getElementById("btnAdd").onclick=function(){sfxClick();const v=prompt("Введите код пополнения:");if(v!==null){const c=v.trim().toUpperCase();if(c==="@1000"){bal+=1000;upd();sfxWin();toast("Код принят! +1,000.00 $",true)}else if(c==="NEKRO"||c==="KOT"){if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}else{usedCodes.push(c);bal+=3000;upd();sfxWin();toast("Код "+c+" принят! +3,000.00 $",true)}}else{sfxLose();toast("Неверный код!",false)}}};
 };
 document.getElementById("btnReset").onclick=function(){if(busy)return;sfxClick();bal=50;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=defInv();stats={total:0,wins:0,best:0,hist:new Array()};try{localStorage.removeItem(SAVE_KEY)}catch(e){}upd();drawSlots();toast("Прогресс сброшен",true)};
 document.getElementById("btnInv").onclick=function(){openBox("inv")};
@@ -353,7 +344,6 @@ document.getElementById("upBtn").onclick=function(){
     if(win){
       let prize=tg,jpMult=0;
       if((streak>0||hitGold)&&(Math.random()<0.12||(adm&&rig==="jp"))){jpMult=2+Math.floor(Math.random()*9);prize=findByPrice(tg["p"]*jpMult)}
-      const w=Object.assign({uid:++uid},prize);inv.push(w);left=w;stats["wins"]+=1;if(prize["p"]>stats["best"])stats["best"]=prize["p"];
       if(jpMult>0){
         streak+=1;sfxGold();spawnSparks("gold");
         const wb=document.getElementById("wheelBox");wb.classList.add("jp-on");setTimeout(function(){wb.classList.remove("jp-on")},1400);
