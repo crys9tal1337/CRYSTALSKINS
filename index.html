@@ -117,9 +117,10 @@ function add(p){Array.from(arguments).slice(1).forEach(function(c){if(c)p.append
     bgC.appendChild(cr);
   }
   b.appendChild(bgC);
-  const hd=el("header"),lg=el("div","logo");lg.append("CRYSTAL",el("br"),"SKINS");
+    const hd=el("header"),lg=el("div","logo");lg.append("CRYSTAL",el("br"),"SKINS");
   const bl=el("div","bal");bl.append("💎 ",el("b","","balEl","50.00")," $");
   const nav=add(el("div"),el("button","btn-top","btnSnd","🔊"),el("button","btn-top","btnAdd","+"),el("button","btn-top","btnInv","🎒"),el("button","btn-top","btnReset","🗑️"));
+  add(hd,lg,bl,nav);
   const tb=add(el("div","title-bar"),el("h2","","","АПГРЕЙДЕР")),br=el("div","brand","","CRYSTALSKINS");
   const wb=el("div","wheel-box","wheelBox"),wr=el("div","wheel-ring","ring"),wc=el("div","wheel-center");
   const st=el("span","","stText","Выбери скин");st.style.fontSize="11px";st.style.color="#9aa5b8";
