@@ -348,12 +348,11 @@ document.getElementById("upBtn").onclick=function(){
   rot+=(fast?2:5)*360+((stop-(rot%360)+360)%360);
   const tr=document.getElementById("track");tr.style.transition="transform "+dur+"ms cubic-bezier(.12,.85,.22,1)";tr.style.transform="rotate("+rot+"deg)";
   runTicks(dur);
-  setTimeout(function(){
+    setTimeout(function(){
     busy=false;stats["total"]+=1;
     if(win){
       let prize=tg,jpMult=0;
-            if((streak>0||hitGold)&&(Math.random()<0.12||(adm&&rig==="jp"))){jpMult=2+Math.floor(Math.random()*9);
-        prize=findByPrice(tg["p"]*jpMult);
+      if((streak>0||hitGold)&&(Math.random()<0.12||(adm&&rig==="jp"))){jpMult=2+Math.floor(Math.random()*9);prize=findByPrice(tg["p"]*jpMult)}
       const w=Object.assign({uid:++uid},prize);inv.push(w);left=w;stats["wins"]+=1;if(prize["p"]>stats["best"])stats["best"]=prize["p"];
       if(jpMult>0){
         streak+=1;sfxGold();spawnSparks("gold");
@@ -361,7 +360,7 @@ document.getElementById("upBtn").onclick=function(){
         stats["hist"].unshift({ok:true,st:streak,safe:false,from:st["n"],to:"🎰 x"+jpMult+" "+prize["n"],price:prize["p"]});
         pickNextX2();
         if(!right||right["p"]<=left["p"]){streak=0;right=null;toast("🎰 ДЖЕКПОТ x"+jpMult+"! "+prize["n"]+" в инвентаре",2)}
-                else{toast("🎰 ДЖЕКПОТ x"+jpMult+"! Скин умножен → "+prize["n"],2)}
+        else{toast("🎰 ДЖЕКПОТ x"+jpMult+"! Скин умножен → "+prize["n"],2)}
       }else if(streak>0||hitGold){
         streak+=1;sfxGold();spawnSparks("gold");stats["hist"].unshift({ok:true,st:streak,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});pickNextX2();
         if(!right||right["p"]<=left["p"]){streak=0;right=null;toast("🔥 МАКС. СТРИК! "+tg["n"]+" в инвентаре",2)}
@@ -374,7 +373,8 @@ document.getElementById("upBtn").onclick=function(){
     }else{
       left=null;sfxLose();spawnSparks("lose");stats["hist"].unshift({ok:false,st:0,safe:false,from:st["n"],to:tg["n"],price:tg["p"]});toast("НЕУДАЧА! Сгорело",false);
     }
-    stats["hist"]=stats["hist"].slice(0,20);upd();drawSlots();  },dur+100);
+    stats["hist"]=stats["hist"].slice(0,20);upd();drawSlots();
+  },dur+100);
 };
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBox()});
 load();upd();drawSlots();
