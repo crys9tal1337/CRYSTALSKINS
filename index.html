@@ -312,11 +312,17 @@ function drawSlots(){
   pL.textContent=left?fmt(left["p"])+" $":"";nL.textContent=left?left["n"]:"Выберите скин из инвентаря";setSlotPic("iLeft",left,"🔫");
   pR.textContent=right?fmt(right["p"])+" $":"";nR.textContent=right?right["n"]:"Выберите желаемый скин";setSlotPic("iRight",right,"🎯");
   const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub"),tkBtn=document.getElementById("takeBtn"),slBox=document.getElementById("slotsBox");
-  wb.classList.toggle("streak-on",streak>0);
-  chEl.classList.toggle("st-mode",streak>0);
-  stSub.classList.toggle("on",streak>0);
-  if(streak>0){stSub.textContent="🔥 СТРИК "+streak+"x (X2)";tkBtn.classList.add("on");slBox.classList.add("has-take")}
-  else{tkBtn.classList.remove("on");slBox.classList.remove("has-take")}
+  if(wb)wb.classList.toggle("streak-on",streak>0);
+  if(chEl)chEl.classList.toggle("st-mode",streak>0);
+  if(stSub)stSub.classList.toggle("on",streak>0);
+  if(streak>0){
+    if(stSub)stSub.textContent="🔥 СТРИК "+streak+"x (X2)";
+    if(tkBtn)tkBtn.classList.add("on");
+    if(slBox)slBox.classList.add("has-take");
+  }else{
+    if(tkBtn)tkBtn.classList.remove("on");
+    if(slBox)slBox.classList.remove("has-take");
+  }
   if(left&&right){
     const ch=Math.min(Math.max((left["p"]/right["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
     chEl.textContent=ch.toFixed(2)+"%";
@@ -348,7 +354,11 @@ document.getElementById("upBtn").onclick=function(){
   const st=left,tg=right;inv=inv.filter(function(x){return x["uid"]!==st["uid"]});upd();
   const ch=Math.min(Math.max((st["p"]/tg["p"])*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
   const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
-  const ar=document.querySelector(".arrow");
+  const wb=document.getElementById("wheelBox");
+  const tr=document.getElementById("track");
+  const ar=tr?tr.firstElementChild:null;
+  const W=wb?wb.offsetWidth:294;
+  const cx=W/2,cy=W/2,radR=W/2-18;
   const startRot=rot;
   const endRot=rot+(fast?2:5)*360+((stop-(rot%360)+360)%360);
   rot=endRot;
@@ -358,19 +368,19 @@ document.getElementById("upBtn").onclick=function(){
     const ease=1-Math.pow(1-p,3.2);
     const degCur=startRot+(endRot-startRot)*ease;
     const rad=(degCur+90)*Math.PI/180;
-    const r=127;
-    const x=127+Math.cos(rad)*r;
-    const y=127+Math.sin(rad)*r;
     if(ar){
-      ar.style.left=x+"px";
-      ar.style.top=y+"px";
+      ar.style.position="absolute";
+      ar.style.left=(cx+Math.cos(rad)*radR)+"px";
+      ar.style.top=(cy+Math.sin(rad)*radR)+"px";
       ar.style.bottom="auto";
+      ar.style.right="auto";
+      ar.style.margin="0";
       ar.style.transform="translate(-50%,-50%) rotate("+degCur+"deg)";
     }
     if(p<1)requestAnimationFrame(spinFrame);
   }
   requestAnimationFrame(spinFrame);
-  runTicks(dur);
+    runTicks(dur);
   setTimeout(function(){
     busy=false;stats["total"]+=1;
     if(win){
