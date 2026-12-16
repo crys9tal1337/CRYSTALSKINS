@@ -212,13 +212,12 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
       </div>
       <button class="btn-top" id="btnClose">✕</button>
     </div>
-    <div class="search">
+     <div class="search">
       <input id="q" placeholder="Поиск (AWP, Knife)...">
       <input id="minP" type="number" placeholder="От 🪙" style="max-width:78px">
       <button id="btnSort">Цена ↑</button>
+      <button id="btnSellAll" style="background:#c0392b;border-color:#e74c3c;display:none">Продать всё</button>
     </div>
-    <div class="grid" id="grid"></div>
-  </div>
 </div>
   <script>
 const SAVE_KEY="crystalskins_rub_v3";
@@ -522,6 +521,16 @@ function renderChunk(){
 function drawBox(){
   document.getElementById("tCat").className=tab==="cat"?"active":"";
   document.getElementById("tInv").className=tab==="inv"?"active":"";
+    const sa=document.getElementById("btnSellAll");
+  if(sa){
+    if(tab==="inv"&&inv.length){
+      const sum=inv.reduce((a,x)=>a+x.p,0);
+      sa.style.display="inline-block";
+      sa.textContent="Продать всё ("+fmt(sum)+" 🪙)";
+    }else{
+      sa.style.display="none";
+    }
+  }
   const q=document.getElementById("q").value.toLowerCase(),minV=+document.getElementById("minP").value||0,g=document.getElementById("grid");
   g.innerHTML="";g.scrollTop=0;visLim=120;
   visList=(tab==="inv"?inv:items).filter(x=>x.n.toLowerCase().indexOf(q)!==-1&&x.p>=minV).sort((a,b)=>sortAsc?a.p-b.p:b.p-a.p);
@@ -565,6 +574,15 @@ document.getElementById("btnClose").onclick=closeBox;
 document.getElementById("q").oninput=drawBox;
 document.getElementById("minP").oninput=drawBox;
 document.getElementById("btnSort").onclick=()=>{sfxClick();sortAsc=!sortAsc;document.getElementById("btnSort").textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
+document.getElementById("btnSellAll").onclick=()=>{
+  if(busy||!inv.length)return;
+  const sum=inv.reduce((a,x)=>a+x.p,0);
+  if(!confirm("Продать все скины ("+inv.length+" шт.) за "+fmt(sum)+" 🪙?"))return;
+  sfxWin();bal+=sum;inv=new Array();left=null;right=null;
+  upd();drawBox();drawSlots();
+  toast("Продано всё на "+fmt(sum)+" 🪙",true);
+};
+
 function toggleFast(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast";document.getElementById("fCaseBtn").className=fast?"btn-fast on":"btn-fast"}
 document.getElementById("fBtn").onclick=toggleFast;
 document.getElementById("fCaseBtn").onclick=toggleFast;
