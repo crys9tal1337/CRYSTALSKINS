@@ -648,7 +648,6 @@ function pickWeightedDrop(c,pool){
   sub.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
   return best;
 }
-}
 let caseCount=1;
 function buildStripEl(pool,winItem,winIdx){
   const wrap=document.createElement("div");wrap.className="roulette-wrap";
