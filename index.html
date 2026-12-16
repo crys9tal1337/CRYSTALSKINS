@@ -437,6 +437,23 @@ function pickWeightedDrop(c,pool){
   pool.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
   return best;
 }
+let caseCount=1;
+function buildStripEl(pool,winItem,winIdx){
+  const wrap=document.createElement("div");wrap.className="roulette-wrap";
+  const pin=document.createElement("div");pin.className="roulette-pin";
+  const st=document.createElement("div");st.className="r-strip";
+  const total=winItem?44:10;
+  for(let i=0;i<total;i++){
+    const x=winItem?(i===winIdx?winItem:pool[Math.floor(Math.random()*pool.length)]):pool[i%pool.length];
+    const it=document.createElement("div");it.className="r-item";it.style.borderBottomColor=x.c;
+    it.appendChild(makePic(x));
+    const sp=document.createElement("span");sp.textContent=x.n;
+    const pr=document.createElement("b");pr.textContent=fmt(x.p)+" 🪙";
+    it.append(sp,pr);st.appendChild(it);
+  }
+  wrap.append(pin,st);
+  return {wrap,st};
+}
 function renderCases(){
   const cg=document.getElementById("casesGrid");cg.innerHTML="";
   CASES.forEach(c=>{
@@ -445,8 +462,12 @@ function renderCases(){
     el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases()};
     cg.appendChild(el);
   });
+  const totalP=selCase.price*caseCount;
   document.getElementById("curCaseTitle").textContent=selCase.n;
-  document.getElementById("curCasePrice").textContent=fmt(selCase.price)+" 🪙";
+  document.getElementById("curCasePrice").textContent=fmt(totalP)+" 🪙";
+  document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+fmt(totalP)+" 🪙)";
+  document.querySelectorAll("#caseCnt button").forEach(b=>b.classList.toggle("active",+b.dataset.c===caseCount));
+
   const pool=getCasePool(selCase),cd=document.getElementById("caseDrops");cd.innerHTML="";
   const step=Math.max(1,Math.floor(pool.length/16));
   for(let i=0;i<pool.length&&cd.children.length<16;i+=step){
@@ -456,59 +477,60 @@ function renderCases(){
     const nm=document.createElement("div");nm.style.cssText="font-size:10px;font-weight:700";nm.textContent=x.n;
     d.append(pic,nm);cd.appendChild(d);
   }
-  const st=document.getElementById("rStrip");st.style.transform="translateX(0px)";st.innerHTML="";
-  for(let i=0;i<10;i++){
-    const x=pool[i%pool.length],it=document.createElement("div");it.className="r-item";it.style.borderBottomColor=x.c;
-    it.appendChild(makePic(x));
-    const sp=document.createElement("span");sp.textContent=x.n;
-    const pr=document.createElement("b");pr.textContent=fmt(x.p)+" 🪙";
-    it.append(sp,pr);st.appendChild(it);
-  }
+  const stack=document.getElementById("rStack");stack.innerHTML="";
+  for(let k=0;k<caseCount;k++)stack.appendChild(buildStripEl(pool,null,0).wrap);
 }
+
+document.getElementById("caseCnt").onclick=e=>{
+  const b=e.target.closest("button");if(!b||busy)return;
+  sfxClick();caseCount=+b.dataset.c;renderCases();
+};
 
 document.getElementById("openCaseBtn").onclick=function(){
   if(busy)return;
-  if(bal<selCase.price)return toast("Недостаточно коинов!",false);
+  const totalP=selCase.price*caseCount;
+  if(bal<totalP)return toast("Недостаточно коинов!",false);
   busy=true;document.getElementById("openCaseBtn").disabled=true;
-  bal-=selCase.price;upd();
+  bal-=totalP;upd();
 
-  const pool=getCasePool(selCase),winItem=pickWeightedDrop(selCase,pool),winIdx=36,totalItems=44;
-  const st=document.getElementById("rStrip");st.innerHTML="";
-  for(let i=0;i<totalItems;i++){
-    const x=i===winIdx?winItem:pool[Math.floor(Math.random()*pool.length)];
-    const it=document.createElement("div");it.className="r-item";it.style.borderBottomColor=x.c;
-    it.appendChild(makePic(x));
-    const sp=document.createElement("span");sp.textContent=x.n;
-    const pr=document.createElement("b");pr.textContent=fmt(x.p)+" 🪙";
-    it.append(sp,pr);st.appendChild(it);
+  const pool=getCasePool(selCase),stack=document.getElementById("rStack");
+  stack.innerHTML="";
+  const lanes=[];
+  for(let k=0;k<caseCount;k++){
+    const winItem=pickWeightedDrop(selCase,pool),winIdx=36;
+    const built=buildStripEl(pool,winItem,winIdx);
+    stack.appendChild(built.wrap);
+    const wrapW=built.wrap.offsetWidth||600;
+    const jitter=(Math.random()-0.5)*76;
+    const targetX=Math.max(0,winIdx*140+74-wrapW/2+jitter);
+    lanes.push({st:built.st,winItem,targetX});
   }
 
-  const wrapW=document.getElementById("rWrap").offsetWidth||600;
-  const cardStep=140,jitter=(Math.random()-0.5)*76;
-  const targetX=Math.max(0,winIdx*cardStep+74-wrapW/2+jitter);
   const dur=fast?850:3600,t0=performance.now();
   let lastStep=0;
 
   function rollFrame(now){
     const p=Math.min((now-t0)/dur,1);
     const ease=1-Math.pow(1-p,3.5);
-    const curX=targetX*ease;
-    st.style.transform="translateX(-"+curX+"px)";
-    const curStep=Math.floor(curX/cardStep);
+    lanes.forEach(l=>l.st.style.transform="translateX(-"+(l.targetX*ease)+"px)");
+    const curStep=Math.floor((lanes[0].targetX*ease)/140);
     if(curStep>lastStep){lastStep=curStep;sfxTick()}
     if(p<1)requestAnimationFrame(rollFrame);
     else{
       busy=false;document.getElementById("openCaseBtn").disabled=false;
-      const w=Object.assign({uid:++uid},winItem);inv.push(w);
-      if(winItem.p>stats.best)stats.best=winItem.p;
+      let sumWin=0;
+      lanes.forEach(l=>{
+        inv.push(Object.assign({uid:++uid},l.winItem));
+        sumWin+=l.winItem.p;
+        if(l.winItem.p>stats.best)stats.best=l.winItem.p;
+      });
       upd();
-      if(winItem.p>=selCase.price*1.5){sfxGold();spawnSparks("gold");toast("🔥 ТОП ДРОП: "+winItem.n+" ("+fmt(winItem.p)+" 🪙)",2)}
-      else{sfxWin();spawnSparks("win");toast("Выпало: "+winItem.n+" ("+fmt(winItem.p)+" 🪙)",true)}
+      if(sumWin>=totalP*1.3){sfxGold();spawnSparks("gold");toast("🔥 ДРОП НА "+fmt(sumWin)+" 🪙 ("+caseCount+" шт.)",2)}
+      else{sfxWin();spawnSparks("win");toast("Выпало на "+fmt(sumWin)+" 🪙 ("+caseCount+" шт.)",true)}
     }
   }
   requestAnimationFrame(rollFrame);
 };
-
 function openBox(t){
   if(busy)return;
   if(streak>0){toast("Сначала забери скин или продолжи стрик!",false);return}
