@@ -405,9 +405,9 @@ const CASES=[
   {id:"c31",n:"Кейс «Легенды CS»",ico:"🐉",price:55000,min:12000,max:480000},
   {id:"c32",n:"Кейс «Элита»",ico:"⚜️",price:68000,min:16000,max:420000},
   {id:"c33",n:"Кейс «Дракон и Вой»",ico:"🐲",price:95000,min:22000,max:520000,kw:"Dragon Lore|Howl|Gungnir|Wild Lotus"},
-  {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:550000},
-  {id:"c35",n:"Кейс «Шейх»",ico:"🕌",price:180000,min:50000,max:550000},
-  {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:550000}
+   {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:2500000},
+  {id:"c35",n:"Кейс «Шейх»",ico:"🕌",price:180000,min:50000,max:5500000},
+  {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:10000000}
 ];
 let selCase=CASES[0];
 let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
@@ -465,6 +465,31 @@ fetch(atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0J5TXlrZWwvQ1NHTy1BUEkv
     if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
     loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
   });
+    const ULTRA=[
+    {n:"Souvenir AWP | Dragon Lore (Factory New #1)",p:10000000,q:"awp | dragon lore"},
+    {n:"★ Karambit | Case Hardened (Blue Gem #387)",p:8500000,q:"★ karambit | case hardened"},
+    {n:"StatTrak™ AK-47 | Case Hardened (Blue Gem #661)",p:7200000,q:"ak-47 | case hardened"},
+    {n:"StatTrak™ M4A4 | Howl (Float 0.0001)",p:5500000,q:"m4a4 | howl"},
+    {n:"★ Butterfly Knife | Gamma Doppler (Emerald)",p:4200000,q:"★ butterfly knife | gamma doppler"},
+    {n:"★ M9 Bayonet | Doppler (Sapphire)",p:3400000,q:"★ m9 bayonet | doppler"},
+    {n:"★ Sport Gloves | Pandora's Box (Factory New)",p:2900000,q:"★ sport gloves | pandora"},
+    {n:"Souvenir AWP | Desert Hydra (Gold Sticker)",p:2100000,q:"awp | desert hydra"}
+  ];
+  ULTRA.forEach(u=>{
+    const base=loaded.find(x=>x.n.toLowerCase().indexOf(u.q)!==-1)||loaded[0];
+    if(base)loaded.push({id:nextId++,n:u.n,p:u.p,c:"#ffd700",img:base.img});
+  });
+  const TAGS=["StatTrak™ ","Souvenir ","★ Rare Pattern ","★ Collector's ","★ Tournament ","★ Float 0.000x ","★ Blue Gem ","★ Full Fade ","★ Ruby Edition ","★ Emerald Edition "];
+  const SUF=[" (Factory New)"," (Minimal Wear)"," [Tier-1]"," [Gold Foil]"," [Holo 2014]"," [1 of 1]"," [Pro Edition]"," [Custom]"," [Collector]"," [VIP]"];
+  const src=loaded.filter(x=>x.img&&x.p>=150);
+  for(let i=0;i<1000&&src.length;i++){
+    const b=src[(i*7+Math.floor(i/10))%src.length];
+    const tag=TAGS[i%TAGS.length],suf=SUF[Math.floor(i/10)%SUF.length];
+    const mult=1.4+(i/1000)*18+((i*19)%12);
+    const price=Math.min(9500000,Math.round(b.p*mult));
+    const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":"#d32ce6");
+    loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
+  }
   items=PRESET.concat(loaded);
   inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
   drawSlots();renderCases();
