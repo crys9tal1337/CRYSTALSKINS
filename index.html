@@ -720,7 +720,7 @@ function renderCases(){
   CASES.forEach(c=>{
     const el=document.createElement("div");el.className="case-card"+(selCase.id===c.id?" sel":"");
     el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmt(getCasePrice(c))} 🪙</div>`;
-        el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();window.scrollTo({top:0,behavior:"smooth"})};
+    el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();setTimeout(()=>{window.scrollTo(0,0);document.getElementById("caseArena").scrollIntoView({behavior:"smooth",block:"start"})},30)};
     cg.appendChild(el);
   });
   const totalP=getCasePrice(selCase)*caseCount;
