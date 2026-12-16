@@ -234,6 +234,13 @@ header{
   box-shadow:0 12px 32px rgba(0,0,0,.65);backdrop-filter:blur(8px)
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(2px)}
+  header{z-index:15 !important}
+.modal{z-index:100 !important}
+.toast{z-index:110 !important}
+@media(max-width:640px){
+  .modal{align-items:flex-start;padding-top:12px}
+  .m-card{max-height:calc(100dvh - 24px)}
+}
 </style>
 </head>
 <body>
