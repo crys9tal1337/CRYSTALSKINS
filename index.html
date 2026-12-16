@@ -369,7 +369,11 @@ header{
     <div class="grid" id="grid"></div>
   </div>
 </div>
-  <script>
+<script>
+(()=>{
+"use strict";
+const _rnd=Math.random.bind(Math);
+Object.freeze(Math);
 const SAVE_KEY="crystalskins_rub_v3";
 const RATE=95;
 const PRESET=[
@@ -659,12 +663,10 @@ function drawSlots(){
   document.getElementById("nRight").textContent=right?right.n:"Выберите желаемый скин";
   const iR=document.getElementById("iRight");iR.innerHTML="";iR.appendChild(right?makePic(right):Object.assign(document.createElement("span"),{className:"slot-ph",textContent:"🎯"}));
 
-  const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub"),tkBtn=document.getElementById("takeBtn"),slBox=document.getElementById("slotsBox");
+    const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub");
   wb.classList.toggle("streak-on",streak>0);chEl.classList.toggle("st-mode",streak>0);stSub.classList.toggle("on",streak>0);
-  if(streak>0){stSub.textContent="🔥 СТРИК "+streak+"x (X2)";tkBtn.classList.add("on");slBox.classList.add("has-take")}
-  else{tkBtn.classList.remove("on");slBox.classList.remove("has-take")}
-
-    if(left&&right){
+  if(streak>0){stSub.textContent="🔥 СТРИК "+streak+"x (X2)"}
+if(left&&right){
     const rawCh=(left.p/right.p)*92;
     const ch=Math.min(rawCh,85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
     chEl.textContent=ch.toFixed(2)+"%";
@@ -880,11 +882,10 @@ document.getElementById("grid").onclick=function(e){
   if(a==="S"){const idx=inv.findIndex(x=>x.uid===i);if(idx<0)return;if(left&&left.uid===i)left=null;bal+=inv[idx].p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
 };
 document.getElementById("btnSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd()};
-document.getElementById("takeBtn").onclick=()=>{if(busy||streak===0||!left)return;sfxWin();const s=left;streak=0;left=null;right=null;upd();drawSlots();toast("Забрали: "+s.n,true)};
 document.getElementById("btnAdd").onclick=()=>{
   sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;
   const c=v.trim().toUpperCase();
-  if(c==="@1000"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+  if(c==="@2012"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
   else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
     if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
     else{usedCodes.push(c);bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
@@ -988,6 +989,7 @@ document.getElementById("upBtn").onclick=function(){
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBox()});
 setArrowDeg(0);load();upd();drawSlots();renderCases();
+})();
 </script>
 </body>
 </html>
