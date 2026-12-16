@@ -603,15 +603,39 @@ function pickNextX2(){
   items.forEach(x=>{if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});
   right=best;
 }
+function calcSig(o){
+  const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+JSON.stringify(o.inv)+"|"+JSON.stringify(o.stats)+"|"+JSON.stringify(o.usedCodes);
+  let h1=0x811c9dc5,h2=0x1b873593;
+  for(let i=0;i<raw.length;i++){
+    const c=raw.charCodeAt(i);
+    h1^=c;h1=Math.imul(h1,0x01000193);
+    h2^=(c+i);h2=Math.imul(h2,0x85ebca6b);
+  }
+  return (h1>>>0).toString(36)+"_"+(h2>>>0).toString(36);
+}
 function save(){
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({bal,uid,inv,stats,usedCodes,sndOn}))}catch(e){}
+  try{
+    const payload={bal:+bal.toFixed(2),uid,inv,stats,usedCodes,sndOn};
+    payload.sig=calcSig(payload);
+    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+  }catch(e){}
 }
 function load(){
   try{
-    const d=JSON.parse(localStorage.getItem(SAVE_KEY));
-    if(d){bal=d.bal??5000;uid=d.uid??20;inv=d.inv||inv;stats=d.stats||stats;usedCodes=d.usedCodes||new Array();sndOn=d.sndOn??true}
-  }catch(e){}
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(!d||typeof d.bal!=="number"||!Array.isArray(d.inv)||!Array.isArray(d.usedCodes)||d.sig!==calcSig(d)){
+      localStorage.removeItem(SAVE_KEY);
+      setTimeout(()=>toast("Обнаружена подмена данных — прогресс сброшен!",false),400);
+      return;
+    }
+    bal=d.bal;uid=d.uid??20;inv=d.inv;stats=d.stats||stats;usedCodes=d.usedCodes;sndOn=d.sndOn??true;
+  }catch(e){
+    try{localStorage.removeItem(SAVE_KEY)}catch(_){}
+  }
 }
+window.addEventListener("storage",e=>{if(e.key===SAVE_KEY)save()});
 function upd(){
   document.getElementById("balEl").textContent=fmt(bal);
   document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";
@@ -861,9 +885,9 @@ document.getElementById("btnAdd").onclick=()=>{
   sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;
   const c=v.trim().toUpperCase();
   if(c==="@1000"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
-  else if(c==="NEKRO"||c==="KOT"){
+  else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
     if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
-    else{usedCodes.push(c);bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+    else{usedCodes.push(c);bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
   }else{sfxLose();toast("Неверный код!",false)}
 };
 document.getElementById("btnReset").onclick=()=>{
