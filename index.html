@@ -618,6 +618,7 @@ function getCasePool(c){
     const okKw=keys.some(k=>x.n.toLowerCase().indexOf(k)!==-1);
     return okPrice&&okKw;
   });
+  
   if(pool.length<6&&c.kw){
     const keys=c.kw.toLowerCase().split("|");
     pool=items.filter(x=>keys.some(k=>x.n.toLowerCase().indexOf(k)!==-1));
@@ -626,24 +627,32 @@ function getCasePool(c){
   if(pool.length<6)pool=items.slice();
   return pool.sort((a,b)=>a.p-b.p);
 }
-function pickWeightedDrop(c,pool){
+function getCasePrice(c){
+  const pool=getCasePool(c);
   const cheap=pool.filter(x=>x.p<c.price);
   const rich=pool.filter(x=>x.p>=c.price);
+  if(cheap.length>=2&&rich.length>=2)return c.price;
+  const mid=pool[Math.floor(pool.length*0.52)];
+  return mid?Math.round(mid.p*0.95):c.price;
+}
+function pickWeightedDrop(c,pool){
+  const pr=getCasePrice(c);
+  const cheap=pool.filter(x=>x.p<pr);
+  const rich=pool.filter(x=>x.p>=pr);
   const isWin=Math.random()<0.50;
   const sub=isWin?(rich.length?rich:pool):(cheap.length?cheap:pool);
 
   const r=Math.random();
   let targetP;
   if(!isWin){
-    targetP=c.price*(0.20+Math.random()*0.72);
+    targetP=pr*(0.25+Math.random()*0.68);
   }else if(r<0.04){
-    targetP=c.price*(3.5+Math.random()*5.5);
+    targetP=pr*(3.5+Math.random()*5.5);
   }else if(r<0.25){
-    targetP=c.price*(1.6+Math.random()*1.9);
+    targetP=pr*(1.6+Math.random()*1.9);
   }else{
-    targetP=c.price*(1.02+Math.random()*0.55);
+    targetP=pr*(1.02+Math.random()*0.55);
   }
-
   let best=sub[0],d=1e9;
   sub.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
   return best;
