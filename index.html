@@ -240,6 +240,10 @@ header{
 @media(max-width:640px){
   .modal{align-items:flex-start;padding-top:12px}
   .m-card{max-height:calc(100dvh - 24px)}
+  .bolt-fx{position:fixed;inset:0;pointer-events:none;z-index:120;animation:boltFlash .65s ease-out forwards}
+@keyframes boltFlash{0%{background:rgba(255,245,180,.55)}25%{background:rgba(130,210,255,.25)}50%{background:rgba(255,255,255,.45)}100%{background:transparent}}
+.bolt-svg{position:fixed;top:0;left:50%;transform:translateX(-50%);width:260px;height:100vh;pointer-events:none;z-index:121;filter:drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 36px #00e5ff);animation:boltFade .65s ease-out forwards}
+@keyframes boltFade{0%{opacity:1;transform:translateX(-50%) scaleX(1.1)}40%{opacity:.95}100%{opacity:0;transform:translateX(-50%) scaleX(.6)}}
 }
 </style>
 </head>
@@ -412,7 +416,7 @@ const CASES=[
   {id:"c33",n:"Кейс «Дракон и Вой»",ico:"🐲",price:95000,min:15000,max:10000000,kw:"Dragon Lore|Howl|Gungnir|Wild Lotus"},
   {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:2500000},
   {id:"c35",n:"Кейс «Шейх»",ico:"🕌",price:180000,min:50000,max:5500000},
-  {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:10000000}
+  {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:100000000}
 ];
 let selCase=CASES[0];
 let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
@@ -495,6 +499,31 @@ fetch(atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0J5TXlrZWwvQ1NHTy1BUEkv
     const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":"#d32ce6");
     loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
   }
+    const MEGA=[
+    {n:"★ Souvenir AWP | Dragon Lore (0.000001 #1 World)",p:100000000,q:"awp | dragon lore"},
+    {n:"★ Karambit | Case Hardened (No-Duped Blue Gem #387)",p:85000000,q:"★ karambit | case hardened"},
+    {n:"★ StatTrak™ AK-47 | Case Hardened (4x Titan Holo #661)",p:68000000,q:"ak-47 | case hardened"},
+    {n:"★ StatTrak™ M4A4 | Howl (4x iBUYPOWER Holo)",p:52000000,q:"m4a4 | howl"},
+    {n:"★ Butterfly Knife | Gamma Doppler (Rank #1 Emerald)",p:38000000,q:"★ butterfly knife | gamma doppler"},
+    {n:"★ M9 Bayonet | Doppler (Rank #1 Sapphire)",p:29000000,q:"★ m9 bayonet | doppler"},
+    {n:"★ Sport Gloves | Vice (0.0600 Flawless)",p:22000000,q:"★ sport gloves | vice"},
+    {n:"★ Souvenir AWP | Gungnir (1 of 1 Gold)",p:15000000,q:"awp | gungnir"}
+  ];
+  MEGA.forEach(u=>{
+    const base=loaded.find(x=>x.n.toLowerCase().indexOf(u.q)!==-1)||loaded[0];
+    if(base)loaded.push({id:nextId++,n:u.n,p:u.p,c:"#ffd700",img:base.img});
+  });
+  const MTAGS=["★ Mythic ","★ Immortal ","★ Divine ","★ Titan Holo ","★ iBUYPOWER ","★ 1 of 1 ","★ Diamond ","★ Legacy ","★ God-Tier ","★ Artifact "];
+  const MSUF=[" [0.0000x]"," [4x Katowice 2014]"," [Museum Piece]"," [Unboxed #1]"," [Championship]"," [Crown Foil]"," [Apex]"," [Prestige]"," [Relic]"," [Supreme]"];
+  const msrc=loaded.filter(x=>x.img&&x.p>=500);
+  for(let i=0;i<1000&&msrc.length;i++){
+    const b=msrc[(i*11+Math.floor(i/7))%msrc.length];
+    const tag=MTAGS[i%MTAGS.length],suf=MSUF[Math.floor(i/10)%MSUF.length];
+    const mult=2.5+(i/1000)*45+((i*23)%25);
+    const price=Math.min(92000000,Math.round(b.p*mult));
+    const col=price>=250000?"#ffd700":"#eb4b4b";
+    loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
+  }
   items=PRESET.concat(loaded);
   inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
   drawSlots();renderCases();
@@ -538,6 +567,18 @@ function spawnSparks(mode){
     sp.style.setProperty("--dx",Math.cos(a)*dist+"px");sp.style.setProperty("--dy",Math.sin(a)*dist+"px");
     fx.appendChild(sp);setTimeout(()=>sp.remove(),900);
   }
+  function strikeLightning(){
+  tone(140,0.35,"sawtooth",0.12);
+  setTimeout(()=>tone(75,0.45,"square",0.10),60);
+  const fl=document.createElement("div");fl.className="bolt-fx";
+  document.body.appendChild(fl);setTimeout(()=>fl.remove(),700);
+  const svg=document.createElementNS(atob("aHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmc="),"svg");
+  svg.setAttribute("viewBox","0 0 200 600");svg.setAttribute("class","bolt-svg");
+  const xOff=Math.round((Math.random()-0.5)*180);
+  svg.style.left="calc(50% + "+xOff+"px)";
+  svg.innerHTML='<polygon points="115,0 45,260 98,260 35,600 165,295 108,295 155,0" fill="#fff9c4" stroke="#00e5ff" stroke-width="4"/>';
+  document.body.appendChild(svg);setTimeout(()=>svg.remove(),700);
+}
 }
 function makePic(x){
   if(x.img){const im=document.createElement("img");im.src=x.img;im.loading="lazy";return im}
