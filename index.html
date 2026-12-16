@@ -373,6 +373,11 @@ header{
 (()=>{
 "use strict";
 const _rnd=Math.random.bind(Math);
+const _set=Storage.prototype.setItem.bind(localStorage);
+const _get=Storage.prototype.getItem.bind(localStorage);
+const _rem=Storage.prototype.removeItem.bind(localStorage);
+const _str=JSON.stringify.bind(JSON);
+const _prs=JSON.parse.bind(JSON);
 Object.freeze(Math);
 const SAVE_KEY="crystalskins_rub_v3";
 const RATE=95;
