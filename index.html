@@ -187,8 +187,7 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
   <div id="viewCase" class="view">
     <div class="title">ОТКРЫТИЕ КЕЙСОВ</div>
     <div class="sub">ВЫБЕРИ КЕЙС И КРУТИ РУЛЕТКУ</div>
-    <div class="cases-grid" id="casesGrid"></div>
-        <div class="box">
+       <div class="box" id="caseArena" style="margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <div>
           <b id="curCaseTitle" style="font-size:15px">Кейс «Новичок»</b>
@@ -208,8 +207,8 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
       </div>
       <div class="hist-title">СОДЕРЖИМОЕ КЕЙСА</div>
       <div class="case-drop-grid" id="caseDrops"></div>
-    </div>
   </div>
+<div class="cases-grid" id="casesGrid"></div>
 </div>
 
 <div class="modal" id="modal">
@@ -500,7 +499,7 @@ function renderCases(){
   CASES.forEach(c=>{
     const el=document.createElement("div");el.className="case-card"+(selCase.id===c.id?" sel":"");
     el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmt(c.price)} 🪙</div>`;
-    el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases()};
+    el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();document.getElementById("caseArena").scrollIntoView({behavior:"smooth",block:"nearest"})};
     cg.appendChild(el);
   });
   const totalP=selCase.price*caseCount;
