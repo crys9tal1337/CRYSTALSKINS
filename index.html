@@ -403,16 +403,14 @@ const CASES=[
   {id:"c22",n:"Кейс «Золотая жила»",ico:"💰",price:5500,min:1200,max:36000},
   {id:"c23",n:"Кейс «Major 2026»",ico:"🏆",price:7900,min:1800,max:52000},
   {id:"c24",n:"Кейс «Коллекционер»",ico:"💎",price:9800,min:2200,max:68000},
-  {id:"c25",n:"Кейс «Перчатки»",ico:"🧤",price:14500,min:5000,max:140000,kw:"Gloves|Wraps"},
-  {id:"c26",n:"Кейс «Тычковые ножи»",ico:"⚔️",price:16000,min:8000,max:65000,kw:"Shadow Daggers|Gut Knife|Navaja"},
-  {id:"c27",n:"Кейс «Штык-ножи»",ico:"🔪",price:21000,min:12000,max:125000,kw:"Bayonet|Flip Knife|Huntsman"},
-  {id:"c28",n:"Кейс «Стилет и Скелет»",ico:"🦴",price:28000,min:15000,max:135000,kw:"Stiletto|Skeleton|Talon|Nomad"},
-  {id:"c29",n:"Кейс «Керамбит»",ico:"🌙",price:36000,min:25000,max:185000,kw:"Karambit"},
-  {id:"c30",n:"Кейс «Нож-бабочка»",ico:"🦋",price:44000,min:30000,max:240000,kw:"Butterfly"},
-  {id:"c31",n:"Кейс «Легенды CS»",ico:"🐉",price:55000,min:12000,max:480000},
-  {id:"c32",n:"Кейс «Элита»",ico:"⚜️",price:68000,min:16000,max:420000},
-  {id:"c33",n:"Кейс «Дракон и Вой»",ico:"🐲",price:95000,min:22000,max:520000,kw:"Dragon Lore|Howl|Gungnir|Wild Lotus"},
-   {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:2500000},
+   {id:"c25",n:"Кейс «Перчатки»",ico:"🧤",price:14500,min:2500,max:140000,kw:"Gloves|Wraps"},
+  {id:"c26",n:"Кейс «Тычковые ножи»",ico:"⚔️",price:16000,min:3500,max:65000,kw:"Shadow Daggers|Gut Knife|Navaja"},
+  {id:"c27",n:"Кейс «Штык-ножи»",ico:"🔪",price:21000,min:4500,max:125000,kw:"Bayonet|Flip Knife|Huntsman"},
+  {id:"c28",n:"Кейс «Стилет и Скелет»",ico:"🦴",price:28000,min:6000,max:135000,kw:"Stiletto|Skeleton|Talon|Nomad"},
+  {id:"c29",n:"Кейс «Керамбит»",ico:"🌙",price:36000,min:8000,max:185000,kw:"Karambit"},
+  {id:"c30",n:"Кейс «Нож-бабочка»",ico:"🦋",price:44000,min:10000,max:240000,kw:"Butterfly"},
+  {id:"c33",n:"Кейс «Дракон и Вой»",ico:"🐲",price:95000,min:15000,max:10000000,kw:"Dragon Lore|Howl|Gungnir|Wild Lotus"},
+  {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:2500000},
   {id:"c35",n:"Кейс «Шейх»",ico:"🕌",price:180000,min:50000,max:5500000},
   {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:10000000}
 ];
@@ -629,14 +627,27 @@ function getCasePool(c){
   return pool.sort((a,b)=>a.p-b.p);
 }
 function pickWeightedDrop(c,pool){
+  const cheap=pool.filter(x=>x.p<c.price);
+  const rich=pool.filter(x=>x.p>=c.price);
+  const isWin=Math.random()<0.50;
+  const sub=isWin?(rich.length?rich:pool):(cheap.length?cheap:pool);
+
   const r=Math.random();
-  let targetP=c.price*(0.35+Math.random()*0.65);
-  if(r<0.02)targetP=c.price*(5+Math.random()*5);
-  else if(r<0.12)targetP=c.price*(1.8+Math.random()*2.2);
-  else if(r<0.35)targetP=c.price*(0.9+Math.random()*0.8);
-  let best=pool[0],d=1e9;
-  pool.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
+  let targetP;
+  if(!isWin){
+    targetP=c.price*(0.20+Math.random()*0.72);
+  }else if(r<0.04){
+    targetP=c.price*(3.5+Math.random()*5.5);
+  }else if(r<0.25){
+    targetP=c.price*(1.6+Math.random()*1.9);
+  }else{
+    targetP=c.price*(1.02+Math.random()*0.55);
+  }
+
+  let best=sub[0],d=1e9;
+  sub.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
   return best;
+}
 }
 let caseCount=1;
 function buildStripEl(pool,winItem,winIdx){
