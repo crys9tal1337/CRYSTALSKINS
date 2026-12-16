@@ -220,6 +220,195 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
     <div class="grid" id="grid"></div>
   </div>
 </div>
+  <script>
+const SAVE_KEY="crystalskins_rub_v3";
+const RATE=95;
+const PRESET=[
+  {id:1,n:"P250 | Sand Dune",p:45,c:"#b0c3d9"},
+  {id:2,n:"Glock-18 | Water Elemental",p:400,c:"#eb4b4b"},
+  {id:3,n:"M4A4 | Magnesium",p:620,c:"#4b69ff"},
+  {id:4,n:"M4A1-S | Nitro",p:930,c:"#8847ff"},
+  {id:5,n:"AK-47 | Redline",p:2350,c:"#eb4b4b"},
+  {id:6,n:"AWP | Asiimov",p:10900,c:"#eb4b4b"},
+  {id:7,n:"★ Karambit | Doppler",p:118000,c:"#ffd700"},
+  {id:8,n:"★ Butterfly Knife | Fade",p:232000,c:"#ffd700"}
+];
+const CASES=[
+  {id:"c1",n:"Кейс «Новичок»",ico:"📦",price:150,min:30,max:950},
+  {id:"c2",n:"Кейс «Армейский»",ico:"🎖️",price:550,min:120,max:3200},
+  {id:"c3",n:"Кейс «Засекреченный»",ico:"🔮",price:1900,min:450,max:12000},
+  {id:"c4",n:"Кейс «Тайное»",ico:"🔥",price:6500,min:1500,max:45000},
+  {id:"c5",n:"Кейс «Ножевой»",ico:"🗡️",price:24000,min:4000,max:160000},
+  {id:"c6",n:"Кейс «Олигарх»",ico:"👑",price:75000,min:15000,max:550000}
+];
+let selCase=CASES[0];
+let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
+let inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+let stats={total:0,wins:0,best:0,hist:new Array()};
+
+(function initCrys(){
+  const bg=document.getElementById("bgCrys");
+  for(let i=0;i<14;i++){
+    const s=document.createElement("div");s.className="crys";s.textContent="💎";
+    s.style.left=(Math.random()*96)+"%";s.style.fontSize=(14+Math.random()*18)+"px";
+    s.style.animationDuration=(14+Math.random()*16)+"s";s.style.animationDelay=(-Math.random()*20)+"s";
+    bg.appendChild(s);
+  }
+})();
+
+fetch(atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0J5TXlrZWwvQ1NHTy1BUEkvbWFpbi9wdWJsaWMvYXBpL2VuL3NraW5zLmpzb24=")).then(r=>r.json()).then(data=>{
+  const TOP={
+    "awp | dragon lore":4850,"awp | gungnir":4600,"awp | the prince":3200,"awp | medusa":2350,
+    "awp | fade":1180,"awp | desert hydra":1950,"awp | lightning strike":580,"awp | oni taiji":490,
+    "ak-47 | wild lotus":5400,"ak-47 | gold arabesque":2600,"ak-47 | fire serpent":1150,
+    "ak-47 | hydroponic":1450,"ak-47 | x-ray":1350,"ak-47 | vulcan":420,"ak-47 | case hardened":310,
+    "m4a4 | howl":4400,"m4a1-s | welcome to the jungle":1850,"m4a1-s | knight":1650,
+    "m4a1-s | hot rod":920,"m4a1-s | blue phosphor":680,"m4a1-s | printstream":280,
+    "desert eagle | blaze":740,"glock-18 | fade":1490,"usp-s | kill confirmed":165,
+    "★ butterfly knife":1650,"★ karambit":1380,"★ m9 bayonet":1220,"★ skeleton knife":980,
+    "★ talon knife":840,"★ bayonet":690,"★ stiletto knife":620,"★ nomad knife":580,
+    "★ flip knife":460,"★ huntsman knife":390,"★ ursus knife":370,"★ classic knife":410,
+    "★ bowie knife":320,"★ falchion knife":270,"★ shadow daggers":210,"★ gut knife":195,"★ navaja knife":165,
+    "★ sport gloves":1450,"★ specialist gloves":980,"★ driver gloves":760,"★ moto gloves":540,
+    "★ hand wraps":480,"★ hydra gloves":290,"★ broken fang gloves":340,"★ bloodhound gloves":310
+  };
+  const map={};PRESET.forEach(x=>map[x.n.toLowerCase()]=x);
+  const loaded=new Array(),seen={};let nextId=100;
+  data.forEach(s=>{
+    if(!s.name||!s.image)return;
+    const key=s.name.toLowerCase();
+    if(seen[key])return;seen[key]=1;
+    if(map[key]){map[key].img=s.image;return}
+    const r=(s.rarity&&s.rarity.name)||"";
+    let p=1.5,c="#4b69ff";
+    if(r.indexOf("Consumer")!==-1){p=0.35;c="#b0c3d9"}
+    else if(r.indexOf("Industrial")!==-1){p=0.95;c="#5e98d9"}
+    else if(r.indexOf("Mil-Spec")!==-1){p=2.8;c="#4b69ff"}
+    else if(r.indexOf("Restricted")!==-1){p=11.5;c="#8847ff"}
+    else if(r.indexOf("Classified")!==-1){p=42.0;c="#d32ce6"}
+    else if(r.indexOf("Covert")!==-1){p=145.0;c="#eb4b4b"}
+    else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){p=890.0;c="#ffd700"}
+
+    if(TOP[key]){p=TOP[key]*RATE}
+    else{
+      for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k];break}}
+      p=Math.round(p*RATE*(0.72+((nextId*37)%75)/100));
+    }
+    if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
+    loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
+  });
+  items=PRESET.concat(loaded);
+  inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
+  drawSlots();renderCases();
+  if(document.getElementById("modal").classList.contains("open"))drawBox();
+}).catch(()=>{});
+
+function fmt(n){return Number(n).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toast(msg,ok){
+  const t=document.getElementById("toast");t.textContent=msg;
+  t.style.borderColor=ok===2?"#ffd700":(ok?"#2ecc71":"#e74c3c");
+  t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function tone(f,d,type,v){
+  if(!sndOn)return;
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||"sine";o.frequency.value=f;g.gain.value=v||0.05;
+    o.connect(g);g.connect(actx.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+d);o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+function sfxClick(){tone(520,0.06,"triangle",0.04)}
+function sfxTick(){tone(880,0.025,"sine",0.025)}
+function sfxWin(){tone(523,0.12,"triangle",0.07);setTimeout(()=>tone(784,0.22,"triangle",0.07),90)}
+function sfxGold(){tone(587,0.1,"sine",0.08);setTimeout(()=>tone(880,0.14,"sine",0.08),80);setTimeout(()=>tone(1174,0.28,"sine",0.08),170)}
+function sfxLose(){tone(220,0.22,"sawtooth",0.05)}
+function runTicks(dur){
+  const steps=fast?12:34;
+  for(let i=0;i<steps;i++){
+    const t=Math.pow(i/steps,1.7)*dur;
+    setTimeout(()=>{if(busy)sfxTick()},t);
+  }
+}
+function spawnSparks(mode){
+  const fx=document.getElementById("fxLayer"),col=mode==="gold"?"#ffd700":(mode==="win"?"#2ecc71":"#e74c3c");
+  for(let i=0;i<26;i++){
+    const sp=document.createElement("div");sp.className="spark";sp.style.background=col;
+    sp.style.left="50%";sp.style.top="34%";
+    const a=Math.random()*Math.PI*2,dist=50+Math.random()*130;
+    sp.style.setProperty("--dx",Math.cos(a)*dist+"px");sp.style.setProperty("--dy",Math.sin(a)*dist+"px");
+    fx.appendChild(sp);setTimeout(()=>sp.remove(),900);
+  }
+}
+function makePic(x){
+  if(x.img){const im=document.createElement("img");im.src=x.img;im.loading="lazy";return im}
+  const sp=document.createElement("span");sp.className="slot-ph";sp.textContent="🔫";return sp;
+}
+function setArrowDeg(deg){
+  const ar=document.getElementById("arrow");
+  const rad=(deg+90)*Math.PI/180;
+  const cx=145,cy=145,r=131;
+  ar.style.left=(cx+Math.cos(rad)*r)+"px";
+  ar.style.top=(cy+Math.sin(rad)*r)+"px";
+  ar.style.transform="translate(-50%,-50%) rotate("+deg+"deg)";
+}
+function findByPrice(targetP){
+  let best=items[0],d=1e9;
+  items.forEach(x=>{const diff=Math.abs(x.p-targetP);if(diff<d){d=diff;best=x}});
+  return best;
+}
+function pickNextX2(){
+  if(!left)return;
+  let best=null,d=1e9;
+  items.forEach(x=>{if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});
+  right=best;
+}
+function save(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({bal,uid,inv,stats,usedCodes,sndOn}))}catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(d){bal=d.bal??5000;uid=d.uid??20;inv=d.inv||inv;stats=d.stats||stats;usedCodes=d.usedCodes||new Array();sndOn=d.sndOn??true}
+  }catch(e){}
+}
+function upd(){
+  document.getElementById("balEl").textContent=fmt(bal);
+  document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";
+  document.getElementById("stTot").textContent=stats.total;
+  document.getElementById("stWin").textContent=stats.wins;
+  document.getElementById("stBest").textContent=fmt(stats.best);
+  const hl=document.getElementById("histList");hl.innerHTML="";
+  if(!stats.hist.length)hl.innerHTML='<div style="font-size:11px;color:#62758a">Пока пусто — сделай первый апгрейд</div>';
+  stats.hist.forEach(h=>{
+    const r=document.createElement("div");r.className="h-row"+(h.ok?"":" bad");
+    r.innerHTML=`<span>${h.from} → <b>${h.to}</b></span><b style="color:${h.ok?"#2ecc71":"#e74c3c"}">${h.ok?"+"+fmt(h.price)+" 🪙":"Сгорело"}</b>`;
+    hl.appendChild(r);
+  });
+  save();
+}
+function drawSlots(){
+  document.getElementById("pLeft").textContent=left?fmt(left.p)+" 🪙":"";
+  document.getElementById("nLeft").textContent=left?left.n:"Выберите скин из инвентаря";
+  const iL=document.getElementById("iLeft");iL.innerHTML="";iL.appendChild(left?makePic(left):Object.assign(document.createElement("span"),{className:"slot-ph",textContent:"🔫"}));
+  document.getElementById("pRight").textContent=right?fmt(right.p)+" 🪙":"";
+  document.getElementById("nRight").textContent=right?right.n:"Выберите желаемый скин";
+  const iR=document.getElementById("iRight");iR.innerHTML="";iR.appendChild(right?makePic(right):Object.assign(document.createElement("span"),{className:"slot-ph",textContent:"🎯"}));
+
+  const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub"),tkBtn=document.getElementById("takeBtn"),slBox=document.getElementById("slotsBox");
+  wb.classList.toggle("streak-on",streak>0);chEl.classList.toggle("st-mode",streak>0);stSub.classList.toggle("on",streak>0);
+  if(streak>0){stSub.textContent="🔥 СТРИК "+streak+"x (X2)";tkBtn.classList.add("on");slBox.classList.add("has-take")}
+  else{tkBtn.classList.remove("on");slBox.classList.remove("has-take")}
+
+  if(left&&right){
+    const ch=Math.min(Math.max((left.p/right.p)*92,1),85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
+    chEl.textContent=ch.toFixed(2)+"%";
+    document.getElementById("ring").style.background=`conic-gradient(from 180deg,#2ecc71 0deg ${g1}deg,#ffd700 ${g1}deg ${g2}deg,#2ecc71 ${g2}deg ${deg}deg,#262d3a ${deg}deg 360deg)`;
+    document.getElementById("upBtn").disabled=busy;
+  }else{
+    chEl.textContent="0.00%";
+
 function getCasePool(c){
   let pool=items.filter(x=>x.p>=c.min&&x.p<=c.max);
   if(pool.length<8)pool=items.slice();
