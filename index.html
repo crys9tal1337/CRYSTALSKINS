@@ -248,8 +248,38 @@ const CASES=[
   {id:"c2",n:"Кейс «Армейский»",ico:"🎖️",price:550,min:120,max:3200},
   {id:"c3",n:"Кейс «Засекреченный»",ico:"🔮",price:1900,min:450,max:12000},
   {id:"c4",n:"Кейс «Тайное»",ico:"🔥",price:6500,min:1500,max:45000},
-  {id:"c5",n:"Кейс «Ножевой»",ico:"🗡️",price:24000,min:4000,max:160000},
-  {id:"c6",n:"Кейс «Олигарх»",ico:"👑",price:75000,min:15000,max:550000}
+  {id:"c5",n:"Кейс «Ножевой»",ico:"🗡️",price:24000,min:4000,max:160000,kw:"★"},
+  {id:"c6",n:"Кейс «Олигарх»",ico:"👑",price:75000,min:15000,max:550000},
+  {id:"c7",n:"Кейс «Копейка»",ico:"🪙",price:50,min:15,max:320},
+  {id:"c8",n:"Кейс «Старт»",ico:"🚀",price:95,min:25,max:600},
+  {id:"c9",n:"Кейс «Пистолетный»",ico:"🔫",price:250,min:50,max:1800,kw:"Glock-18|USP-S|P250|Desert Eagle|Five-SeveN|Tec-9|CZ75"},
+  {id:"c10",n:"Кейс «Glock-18»",ico:"🖤",price:420,min:70,max:4500,kw:"Glock-18"},
+  {id:"c11",n:"Кейс «USP-S»",ico:"🔇",price:480,min:80,max:4800,kw:"USP-S"},
+  {id:"c12",n:"Кейс «Фарм-ган»",ico:"⚡",price:340,min:60,max:2200,kw:"MP9|MAC-10|P90|UMP-45|MP7"},
+  {id:"c13",n:"Кейс «Дробовики»",ico:"💥",price:290,min:45,max:1900,kw:"Nova|XM1014|MAG-7|Sawed-Off"},
+  {id:"c14",n:"Кейс «Desert Eagle»",ico:"🦅",price:850,min:120,max:9500,kw:"Desert Eagle"},
+  {id:"c15",n:"Кейс «Неоновый»",ico:"🌈",price:1100,min:220,max:7500},
+  {id:"c16",n:"Кейс «Киберпанк»",ico:"🤖",price:1450,min:300,max:9800},
+  {id:"c17",n:"Кейс «M4A4»",ico:"🛡️",price:1750,min:250,max:18000,kw:"M4A4"},
+  {id:"c18",n:"Кейс «M4A1-S»",ico:"🎯",price:2200,min:350,max:22000,kw:"M4A1-S"},
+  {id:"c19",n:"Кейс «AK-47»",ico:"🐺",price:2600,min:400,max:28000,kw:"AK-47"},
+  {id:"c20",n:"Кейс «Снайпер AWP»",ico:"🔭",price:3400,min:500,max:38000,kw:"AWP"},
+  {id:"c21",n:"Кейс «Кровавый»",ico:"🩸",price:4200,min:850,max:29000},
+  {id:"c22",n:"Кейс «Золотая жила»",ico:"💰",price:5500,min:1200,max:36000},
+  {id:"c23",n:"Кейс «Major 2026»",ico:"🏆",price:7900,min:1800,max:52000},
+  {id:"c24",n:"Кейс «Коллекционер»",ico:"💎",price:9800,min:2200,max:68000},
+  {id:"c25",n:"Кейс «Перчатки»",ico:"🧤",price:14500,min:5000,max:140000,kw:"Gloves|Wraps"},
+  {id:"c26",n:"Кейс «Тычковые ножи»",ico:"⚔️",price:16000,min:8000,max:65000,kw:"Shadow Daggers|Gut Knife|Navaja"},
+  {id:"c27",n:"Кейс «Штык-ножи»",ico:"🔪",price:21000,min:12000,max:125000,kw:"Bayonet|Flip Knife|Huntsman"},
+  {id:"c28",n:"Кейс «Стилет и Скелет»",ico:"🦴",price:28000,min:15000,max:135000,kw:"Stiletto|Skeleton|Talon|Nomad"},
+  {id:"c29",n:"Кейс «Керамбит»",ico:"🌙",price:36000,min:25000,max:185000,kw:"Karambit"},
+  {id:"c30",n:"Кейс «Нож-бабочка»",ico:"🦋",price:44000,min:30000,max:240000,kw:"Butterfly"},
+  {id:"c31",n:"Кейс «Легенды CS»",ico:"🐉",price:55000,min:12000,max:480000},
+  {id:"c32",n:"Кейс «Элита»",ico:"⚜️",price:68000,min:16000,max:420000},
+  {id:"c33",n:"Кейс «Дракон и Вой»",ico:"🐲",price:95000,min:22000,max:520000,kw:"Dragon Lore|Howl|Gungnir|Wild Lotus"},
+  {id:"c34",n:"Кейс «Миллионер»",ico:"💼",price:130000,min:35000,max:550000},
+  {id:"c35",n:"Кейс «Шейх»",ico:"🕌",price:180000,min:50000,max:550000},
+  {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:550000}
 ];
 let selCase=CASES[0];
 let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
@@ -423,8 +453,19 @@ function drawSlots(){
   }
 }
 function getCasePool(c){
-  let pool=items.filter(x=>x.p>=c.min&&x.p<=c.max);
-  if(pool.length<8)pool=items.slice();
+  let pool=items.filter(x=>{
+    const okPrice=x.p>=c.min&&x.p<=c.max;
+    if(!c.kw)return okPrice;
+    const keys=c.kw.toLowerCase().split("|");
+    const okKw=keys.some(k=>x.n.toLowerCase().indexOf(k)!==-1);
+    return okPrice&&okKw;
+  });
+  if(pool.length<6&&c.kw){
+    const keys=c.kw.toLowerCase().split("|");
+    pool=items.filter(x=>keys.some(k=>x.n.toLowerCase().indexOf(k)!==-1));
+  }
+  if(pool.length<6)pool=items.filter(x=>x.p>=c.min&&x.p<=c.max);
+  if(pool.length<6)pool=items.slice();
   return pool.sort((a,b)=>a.p-b.p);
 }
 function pickWeightedDrop(c,pool){
