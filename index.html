@@ -72,7 +72,11 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
 .case-ico{font-size:44px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 .case-nm{font-size:13px;font-weight:800}
 .case-pr{background:#121a24;border:1px solid #263547;color:#2ecc71;font-weight:900;font-size:12px;padding:5px 12px;border-radius:8px}
-.roulette-wrap{position:relative;height:156px;background:#0c1118;border:2px solid #223042;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 0 25px rgba(0,0,0,.9)}
+.case-cnt{display:flex;gap:5px}
+.case-cnt button{background:#121a24;border:1px solid #263547;color:#9bb0c7;font-weight:800;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.case-cnt button.active{background:#2ecc71;border-color:#2ecc71;color:#06120b}
+.roulette-stack{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.roulette-wrap{position:relative;height:138px;background:#0c1118;border:2px solid #223042;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 25px rgba(0,0,0,.9)}
 .roulette-pin{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f1c40f;transform:translateX(-50%);z-index:10;box-shadow:0 0 12px #f1c40f}
 .roulette-pin::before,.roulette-pin::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent}
 .roulette-pin::before{top:0;border-top:10px solid #f1c40f}
@@ -184,15 +188,20 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
     <div class="title">ОТКРЫТИЕ КЕЙСОВ</div>
     <div class="sub">ВЫБЕРИ КЕЙС И КРУТИ РУЛЕТКУ</div>
     <div class="cases-grid" id="casesGrid"></div>
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <b id="curCaseTitle" style="font-size:15px">Кейс «Новичок»</b>
-        <span id="curCasePrice" style="color:#2ecc71;font-weight:900">150.00 🪙</span>
+        <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div>
+          <b id="curCaseTitle" style="font-size:15px">Кейс «Новичок»</b>
+          <span id="curCasePrice" style="color:#2ecc71;font-weight:900;margin-left:8px">150.00 🪙</span>
+        </div>
+        <div class="case-cnt" id="caseCnt">
+          <button data-c="1" class="active">x1</button>
+          <button data-c="2">x2</button>
+          <button data-c="3">x3</button>
+          <button data-c="5">x5</button>
+        </div>
       </div>
-      <div class="roulette-wrap" id="rWrap">
-        <div class="roulette-pin"></div>
-        <div class="r-strip" id="rStrip"></div>
-      </div>
+      <div class="roulette-stack" id="rStack"></div>
       <div class="act-row">
         <button class="btn-up" id="openCaseBtn">📦 ОТКРЫТЬ КЕЙС</button>
         <button class="btn-fast" id="fCaseBtn">⚡</button>
