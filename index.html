@@ -678,11 +678,11 @@ function renderCases(){
   const cg=document.getElementById("casesGrid");cg.innerHTML="";
   CASES.forEach(c=>{
     const el=document.createElement("div");el.className="case-card"+(selCase.id===c.id?" sel":"");
-    el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmt(c.price)} 🪙</div>`;
+    el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmt(getCasePrice(c))} 🪙</div>`;
     el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();document.getElementById("caseArena").scrollIntoView({behavior:"smooth",block:"nearest"})};
     cg.appendChild(el);
   });
-  const totalP=selCase.price*caseCount;
+  const totalP=getCasePrice(selCase)*caseCount;
   document.getElementById("curCaseTitle").textContent=selCase.n;
   document.getElementById("curCasePrice").textContent=fmt(totalP)+" 🪙";
   document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+fmt(totalP)+" 🪙)";
@@ -697,7 +697,7 @@ function renderCases(){
     const nm=document.createElement("div");nm.style.cssText="font-size:10px;font-weight:700";nm.textContent=x.n;
     d.append(pic,nm);cd.appendChild(d);
   }
-  const stack=document.getElementById("rStack");stack.innerHTML="";
+  const stack=document.getElementById("rStack");stack.innerHTML="";В
   for(let k=0;k<caseCount;k++)stack.appendChild(buildStripEl(pool,null,0).wrap);
 }
 
@@ -708,7 +708,7 @@ document.getElementById("caseCnt").onclick=e=>{
 
 document.getElementById("openCaseBtn").onclick=function(){
   if(busy)return;
-  const totalP=selCase.price*caseCount;
+  const totalP=getCasePrice(selCase)*caseCount;
   if(bal<totalP)return toast("Недостаточно коинов!",false);
   busy=true;document.getElementById("openCaseBtn").disabled=true;
   bal-=totalP;upd();
