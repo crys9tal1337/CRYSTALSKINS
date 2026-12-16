@@ -665,6 +665,8 @@ function load(){
     try{_rem(SAVE_KEY)}catch(_){}
   }
 }
+  window.addEventListener("storage",e=>{if(e.key===SAVE_KEY)save()});
+function upd(){
   document.getElementById("balEl").textContent=fmt(bal);
   document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";
   document.getElementById("stTot").textContent=stats.total;
