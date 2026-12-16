@@ -378,6 +378,20 @@ const _get=Storage.prototype.getItem.bind(localStorage);
 const _rem=Storage.prototype.removeItem.bind(localStorage);
 const _str=JSON.stringify.bind(JSON);
 const _prs=JSON.parse.bind(JSON);
+  let _lastTick=performance.now();
+setInterval(()=>{
+  const t0=performance.now();
+  (function(){}).constructor("debugger")();
+  const dt=performance.now()-t0;
+  if(dt>150||t0-_lastTick>2500){
+    bal=5000;_lastSafeBal=5000;streak=0;
+    inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+    try{_rem(SAVE_KEY)}catch(e){}
+    upd();drawSlots();
+    toast("Отладчик запрещён — прогресс сброшен!",false);
+  }
+  _lastTick=performance.now();
+},800);
 Object.freeze(Math);
 const SAVE_KEY="crystalskins_rub_v3";
 const RATE=95;
@@ -612,8 +626,9 @@ function pickNextX2(){
   items.forEach(x=>{if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});
   right=best;
 }
+let _lastSafeBal=5000;
 function calcSig(o){
-  const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+JSON.stringify(o.inv)+"|"+JSON.stringify(o.stats)+"|"+JSON.stringify(o.usedCodes);
+  const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+_str(o.inv)+"|"+_str(o.stats)+"|"+_str(o.usedCodes);
   let h1=0x811c9dc5,h2=0x1b873593;
   for(let i=0;i<raw.length;i++){
     const c=raw.charCodeAt(i);
@@ -624,28 +639,32 @@ function calcSig(o){
 }
 function save(){
   try{
+    if(bal-_lastSafeBal>30000.01||streak>25||stats.wins>stats.total){
+      bal=5000;streak=0;stats={total:0,wins:0,best:0,hist:[]};
+      inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+      _rem(SAVE_KEY);toast("Обнаружена подмена данных — прогресс сброшен!",false);
+    }
+    _lastSafeBal=bal;
     const payload={bal:+bal.toFixed(2),uid,inv,stats,usedCodes,sndOn};
     payload.sig=calcSig(payload);
-    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+    _set(SAVE_KEY,_str(payload));
   }catch(e){}
 }
 function load(){
   try{
-    const raw=localStorage.getItem(SAVE_KEY);
+    const raw=_get(SAVE_KEY);
     if(!raw)return;
-    const d=JSON.parse(raw);
+    const d=_prs(raw);
     if(!d||typeof d.bal!=="number"||!Array.isArray(d.inv)||!Array.isArray(d.usedCodes)||d.sig!==calcSig(d)){
-      localStorage.removeItem(SAVE_KEY);
+      _rem(SAVE_KEY);
       setTimeout(()=>toast("Обнаружена подмена данных — прогресс сброшен!",false),400);
       return;
     }
-    bal=d.bal;uid=d.uid??20;inv=d.inv;stats=d.stats||stats;usedCodes=d.usedCodes;sndOn=d.sndOn??true;
+    bal=d.bal;_lastSafeBal=bal;uid=d.uid??20;inv=d.inv;stats=d.stats||stats;usedCodes=d.usedCodes;sndOn=d.sndOn??true;
   }catch(e){
-    try{localStorage.removeItem(SAVE_KEY)}catch(_){}
+    try{_rem(SAVE_KEY)}catch(_){}
   }
 }
-window.addEventListener("storage",e=>{if(e.key===SAVE_KEY)save()});
-function upd(){
   document.getElementById("balEl").textContent=fmt(bal);
   document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";
   document.getElementById("stTot").textContent=stats.total;
