@@ -736,9 +736,13 @@ function openBox(t){
   if(busy)return;
   if(streak>0){toast("Сначала забери скин или продолжи стрик!",false);return}
   sfxClick();tab=t;document.getElementById("q").value="";document.getElementById("minP").value="";
+  document.querySelector("header").style.display="none";
   document.getElementById("modal").classList.add("open");drawBox();
 }
-function closeBox(){document.getElementById("modal").classList.remove("open")}
+function closeBox(){
+  document.getElementById("modal").classList.remove("open");
+  document.querySelector("header").style.display="flex";
+}
 function renderChunk(){
   const g=document.getElementById("grid"),part=visList.slice(g.children.length,visLim);
   part.forEach(x=>{
