@@ -266,7 +266,7 @@ z-index:99;opacity:0;pointer-events:none;transition:.22s;
 box-shadow:0 12px 32px rgba(0,0,0,.65)
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(2px)}
-/* ===== КРУТОК (бонус-раунд) ===== */
+/* ===== ГИПЕРГРЕЙД (бонус-раунд) ===== */
 .k-card{max-width:400px;border-color:#6b5518;position:relative}
 .k-head{padding:14px 16px 0;text-align:center;font-weight:900;color:#ffd700;letter-spacing:1.5px;font-size:16px}
 .k-sub{display:block;font-size:10px;color:#c9b98a;letter-spacing:1px;margin-top:2px;font-weight:800}
@@ -502,7 +502,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 </div>
 <div class="modal" id="krutokModal">
 <div class="m-card k-card">
-<div class="k-head">🎡 КРУТОК<span class="k-sub">Жёлтая зона во время стрика = бонус-раунд</span></div>
+<div class="k-head">🎡 ГИПЕРГРЕЙД<span class="k-sub">Жёлтая зона во время стрика = бонус-раунд</span></div>
 <div class="k-win">WIN<b id="kWinV">X1</b></div>
 <div class="k-wrap">
 <div class="k-wheel" id="kWheel">
@@ -516,7 +516,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <div class="k-lbl" style="transform:rotate(315deg)"><b>X4</b></div>
 </div>
 <div class="k-pin"></div>
-<div class="k-center"><div class="k-count" id="kCount">8</div><div class="k-lblc" id="kCountLbl">Круток</div></div>
+<div class="k-center"><div class="k-count" id="kCount">8</div><div class="k-lblc" id="kCountLbl">Гипергрейд</div></div>
 </div>
 <div class="k-prize" id="kPrize"></div>
 </div>
@@ -863,7 +863,7 @@ try{_rem(SAVE_KEY)}catch(_){}
 }
 window.addEventListener("storage",e=>{if(e.key===SAVE_KEY)save()});
 function syncHeader(){
-const anyOpen=document.getElementById("modal").classList.contains("open")||document.getElementById("adminModal").classList.contains("open");
+const anyOpen=document.getElementById("modal").classList.contains("open")||document.getElementById("adminModal").classList.contains("open")||document.getElementById("krutokModal").classList.contains("open");
 document.body.classList.toggle("modal-open",anyOpen);
 document.querySelector("header").style.display=anyOpen?"none":"flex";
 if(!anyOpen)document.getElementById("mainHeader").classList.remove("menu-open");
@@ -1201,7 +1201,7 @@ void wheel.offsetWidth;
 wheel.style.transition="";
 wheel.style.transitionDuration=fast?"0.7s":"1.5s";
 countEl.textContent=spins;
-countLbl.textContent="Круток";
+countLbl.textContent="Гипергрейд";
 winEl.textContent="X1";
 function showPrize(x,cur){
 prizeEl.innerHTML="";
@@ -1212,6 +1212,7 @@ prizeEl.appendChild(box);
 }
 showPrize(base,base.p);
 modal.classList.add("open");
+syncHeader();
 function step(){
 if(spins<=0){finish();return}
 spins--;
@@ -1241,6 +1242,7 @@ showPrize(finalP,finalP.p);
 sfxGold();spawnSparks("gold");
 setTimeout(()=>{
 modal.classList.remove("open");
+syncHeader();
 done(finalP,mult);
 },fast?500:1800);
 }
@@ -1405,12 +1407,12 @@ combo+=1;
 if(streak>0&&hitGold){
 busy=true;
 sfxGold();spawnSparks("gold");
-toast("🎡 ЖЁЛТАЯ ЗОНА В СТРИКЕ! КРУТОК!",2);
+toast("🎡 ЖЁЛТАЯ ЗОНА В СТРИКЕ! ГИПЕРГРЕЙД!",2);
 startKrutok(prize,function(finalP,mult){
 const w=Object.assign({uid:++uid},finalP);inv.push(w);left=w;stats.wins+=1;
 if(finalP.p>stats.best)stats.best=finalP.p;
 streak=0;right=null;
-stats.hist.unshift({ok:true,from:st.n,to:"🎡 x"+mult+" "+finalP.n,price:finalP.p});
+stats.hist.unshift({ok:true,from:st.n,to:"🎡 ГИПЕР x"+mult+" "+finalP.n,price:finalP.p});
 stats.hist=stats.hist.slice(0,20);
 busy=false;
 upd();drawSlots();
