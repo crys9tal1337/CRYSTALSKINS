@@ -543,9 +543,250 @@ function buildStripEl(pool,winItem,winIdx){
   for(let i=0;i<total;i++){
     const x=winItem?(i===winIdx?winItem:pool[Math.floor(_rnd()*pool.length)]):pool[i%pool.length];
     const it=document.createElement("div");it.className="r-item";it.style.borderBottomColor=x.c;
-    it.appendChild(makePic(x));
-    const sp=document.createElement("span");sp.textContent=x.n;
+        const sp=document.createElement("span");sp.textContent=x.n;
+    const pr=document.createElement("b");pr.textContent=fmt(x.p)+" 🪙";
+    it.append(sp,pr);st.appendChild(it);
+  }
+  wrap.append(pin,st);
+  return {wrap,st};
+}
+
+function renderCases(){
+  const cg=document.getElementById("casesGrid");cg.innerHTML="";
+  CASES.forEach(c=>{
+    const el=document.createElement("div");el.className="case-card"+(selCase.id===c.id?" sel":"");
+    el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmt(getCasePrice(c))} 🪙</div>`;
+    el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();setTimeout(()=>{window.scrollTo(0,0);document.getElementById("caseArena").scrollIntoView({behavior:"smooth",block:"start"})},30)};
+    cg.appendChild(el);
+  });
+  const totalP=getCasePrice(selCase)*caseCount;
+  document.getElementById("curCaseTitle").textContent=selCase.n;
+  document.getElementById("curCasePrice").textContent=fmt(totalP)+" 🪙";
+  document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+fmt(totalP)+" 🪙)";
+  document.querySelectorAll("#caseCnt button").forEach(b=>b.classList.toggle("active",+b.dataset.c===caseCount));
+
+  const pool=getCasePool(selCase),cd=document.getElementById("caseDrops");cd.innerHTML="";
+  const step=Math.max(1,Math.floor(pool.length/16));
+  for(let i=0;i<pool.length&&cd.children.length<16;i+=step){
+    const x=pool[i],d=document.createElement("div");d.className="card";d.style.borderBottomColor=x.c;
+    d.innerHTML=`<div style="font-size:11px;font-weight:800;color:#2ecc71">${fmt(x.p)} 🪙</div>`;
+    const pic=document.createElement("div");pic.className="card-pic";pic.appendChild(makePic(x));
+    const nm=document.createElement("div");nm.style.cssText="font-size:10px;font-weight:700";nm.textContent=x.n;
+    d.append(pic,nm);cd.appendChild(d);
+  }
+  const stack=document.getElementById("rStack");stack.innerHTML="";
+  for(let k=0;k<caseCount;k++)stack.appendChild(buildStripEl(pool,null,0).wrap);
+}
+
+document.getElementById("caseCnt").onclick=e=>{
+  const b=e.target.closest("button");if(!b||busy)return;
+  sfxClick();caseCount=+b.dataset.c;renderCases();
+};
+
+document.getElementById("openCaseBtn").onclick=function(){
+  if(busy)return;
+  const totalP=getCasePrice(selCase)*caseCount;
+  if(bal<totalP)return toast("Недостаточно коинов!",false);
+  busy=true;document.getElementById("openCaseBtn").disabled=true;
+  bal-=totalP;upd();
+
+  const pool=getCasePool(selCase),stack=document.getElementById("rStack");
+  stack.innerHTML="";
+  const lanes=[];
+  for(let k=0;k<caseCount;k++){
+    const winItem=pickWeightedDrop(selCase,pool),winIdx=36;
+    const built=buildStripEl(pool,winItem,winIdx);
+    stack.appendChild(built.wrap);
+    const wrapW=built.wrap.offsetWidth||600;
+    const jitter=(_rnd()-0.5)*76;
+    const targetX=Math.max(0,winIdx*140+74-wrapW/2+jitter);
+    lanes.push({st:built.st,winItem,targetX});
+  }
+
+  const dur=fast?850:3600,t0=performance.now();
+  let lastStep=0;
+
+  function rollFrame(now){
+    const p=Math.min((now-t0)/dur,1);
+    const ease=1-Math.pow(1-p,3.5);
+    lanes.forEach(l=>l.st.style.transform="translateX(-"+(l.targetX*ease)+"px)");
+    const curStep=Math.floor((lanes[0].targetX*ease)/140);
+    if(curStep>lastStep){lastStep=curStep;sfxTick()}
+    if(p<1)requestAnimationFrame(rollFrame);
+    else{
+      busy=false;document.getElementById("openCaseBtn").disabled=false;
+      let sumWin=0;
+      lanes.forEach(l=>{
+        inv.push(Object.assign({uid:++uid},l.winItem));
+        sumWin+=l.winItem.p;
+        if(l.winItem.p>stats.best)stats.best=l.winItem.p;
+      });
+      upd();
+      if(sumWin>=totalP*2){strikeLightning();sfxGold();spawnSparks("gold");toast("⚡ ОКУП x"+(sumWin/totalP).toFixed(1)+"! "+fmt(sumWin)+" 🪙",2)}
+      else if(sumWin>=totalP*1.3){sfxGold();spawnSparks("gold");toast("🔥 ДРОП НА "+fmt(sumWin)+" 🪙 ("+caseCount+" шт.)",2)}
+      else{sfxWin();spawnSparks("win");toast("Выпало на "+fmt(sumWin)+" 🪙 ("+caseCount+" шт.)",true)}
+    }
+  }
+  requestAnimationFrame(rollFrame);
+};
+
+function openBox(t){
+  if(busy)return;
+  if(streak>0){toast("Стрик уже активен!",false);return}
+  sfxClick();tab=t;document.getElementById("q").value="";document.getElementById("minP").value="";
+  document.querySelector("header").style.display="none";
+  document.getElementById("modal").classList.add("open");drawBox();
+}
+function closeBox(){
+  document.getElementById("modal").classList.remove("open");
+  document.querySelector("header").style.display="flex";
+}
+
+function drawBox(){
+  document.getElementById("tInv").classList.toggle("active",tab==="inv");
+  document.getElementById("tCat").classList.toggle("active",tab==="cat");
+  document.getElementById("btnSellAll").style.display=tab==="inv"?"inline-block":"none";
+  const q=document.getElementById("q").value.trim().toLowerCase(),min=parseFloat(document.getElementById("minP").value)||0;
+  const g=document.getElementById("grid");g.innerHTML="";
+  let list=(tab==="inv"?inv:items).filter(x=>x.n.toLowerCase().includes(q)&&x.p>=min);
+  list.sort((a,b)=>sortAsc?a.p-b.p:b.p-a.p);
+  if(!list.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#7f8fa4;padding:24px">Пусто</div>';return}
+  list.slice(0,220).forEach(x=>{
+    const c=document.createElement("div");c.className="card";c.style.borderBottomColor=x.c;
+    c.innerHTML=`<div style="font-size:12px;font-weight:800;color:#2ecc71">${fmt(x.p)} 🪙</div>`;
+    const pic=document.createElement("div");pic.className="card-pic";pic.appendChild(makePic(x));
+    const nm=document.createElement("div");nm.style.cssText="font-size:11px;font-weight:700;line-height:1.2";nm.textContent=x.n;
+    const btns=document.createElement("div");btns.className="card-btns";
+    if(tab==="inv"){
+      const b1=document.createElement("button");b1.style.background="#2980b9";b1.textContent="Взять";
+      b1.onclick=()=>{sfxClick();left=x;if(right&&right.p<=left.p)right=pickNextX2(left);closeBox();drawSlots()};
+      const b2=document.createElement("button");b2.style.background="#c0392b";b2.textContent="Продать";
+      b2.onclick=()=>{sfxClick();inv=inv.filter(i=>i.uid!==x.uid);if(left&&left.uid===x.uid)left=null;bal+=x.p;upd();drawSlots();drawBox()};
+      btns.append(b1,b2);
+    }else{
+      const b1=document.createElement("button");b1.style.background="#27ae60";b1.textContent="Цель";
+      b1.onclick=()=>{sfxClick();right=x;closeBox();drawSlots()};
+      const b2=document.createElement("button");b2.style.background="#d35400";b2.textContent="Купить";
+      b2.onclick=()=>{if(bal<x.p)return toast("Недостаточно коинов!",false);sfxClick();bal-=x.p;inv.push(Object.assign({uid:++uid},x));upd();toast("Куплено!",true)};
+      btns.append(b1,b2);
+    }
+    c.append(pic,nm,btns);g.appendChild(c);
+  });
+}
+
+let tmr;
+function toast(m,ok){
+  const t=document.getElementById("toast");t.textContent=m;
+  t.style.borderColor=ok===2?"#ffd700":(ok?"#2ecc71":"#e74c3c");
+  t.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove("show"),2800);
+}
+
+document.getElementById("tabUpg").onclick=()=>{if(busy)return;sfxClick();document.getElementById("tabUpg").classList.add("active");document.getElementById("tabCase").classList.remove("active");document.getElementById("viewUpg").classList.add("active");document.getElementById("viewCase").classList.remove("active")};
+document.getElementById("tabCase").onclick=()=>{if(busy)return;sfxClick();document.getElementById("tabCase").classList.add("active");document.getElementById("tabUpg").classList.remove("active");document.getElementById("viewCase").classList.add("active");document.getElementById("viewUpg").classList.remove("active");renderCases()};
+document.getElementById("btnSnd").onclick=function(){sndOn=!sndOn;this.textContent=sndOn?"🔊":"🔇";if(sndOn)sfxClick();save()};
+document.getElementById("btnAdd").onclick=()=>{
+  sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;
+  const c=v.trim().toUpperCase();
+  if(c==="@2020"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+  else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
+    if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
+    else{usedCodes.push(c);bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
+  }else{sfxLose();toast("Неверный код!",false)}
+};
+document.getElementById("btnReset").onclick=()=>{if(busy)return;if(confirm("Сбросить прогресс и вернуть стартовые 5 000 🪙?")){_rem(SAVE_KEY);location.reload()}};
+document.getElementById("btnInv").onclick=()=>openBox("inv");
+document.getElementById("sLeft").onclick=()=>openBox("inv");
+document.getElementById("sRight").onclick=()=>openBox("cat");
+document.getElementById("tInv").onclick=()=>{sfxClick();tab="inv";drawBox()};
+document.getElementById("tCat").onclick=()=>{sfxClick();tab="cat";drawBox()};
+document.getElementById("btnClose").onclick=closeBox;
+document.getElementById("q").oninput=drawBox;
+document.getElementById("minP").oninput=drawBox;
+document.getElementById("btnSort").onclick=function(){sfxClick();sortAsc=!sortAsc;this.textContent=sortAsc?"Цена ↑":"Цена ↓";drawBox()};
+document.getElementById("btnSellAll").onclick=()=>{if(!inv.length)return;sfxClick();const sum=inv.reduce((s,x)=>s+x.p,0);inv=[];left=null;bal+=sum;upd();drawSlots();drawBox();toast("Продано на "+fmt(sum)+" 🪙",true)};
+document.getElementById("fBtn").onclick=function(){sfxClick();fast=!fast;this.classList.toggle("on",fast);document.getElementById("fCaseBtn").classList.toggle("on",fast)};
+document.getElementById("fCaseBtn").onclick=function(){sfxClick();fast=!fast;this.classList.toggle("on",fast);document.getElementById("fBtn").classList.toggle("on",fast)};
+document.getElementById("mults").onclick=e=>{
+  if(busy||streak>0)return;
+  const m=parseFloat(e.target.dataset.m);if(!m)return;
+  sfxClick();
+  if(!left){if(inv.length)left=inv[0];else return toast("Сначала выберите свой скин!",false)}
+  right=findByPrice(left.p*m,left.p*1.03);
+  if(!right)return toast("Нет скина для этого множителя",false);
+  drawSlots();
+};
+
+document.getElementById("upBtn").onclick=function(){
+  if(busy||!left||!right)return;
+  if((left.p/right.p)*92<1)return toast("Шанс апгрейда меньше 1%!",false);
+  const _tStart=performance.now();
+  busy=true;document.getElementById("upBtn").disabled=true;
+  const st=left,tg=right;
+  inv=inv.filter(x=>x.uid!==st.uid);upd();
+
+  const ch=Math.min((st.p/tg.p)*92,85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
+  const roll=_rnd()*360;
+  const win=roll<deg,hitGold=win&&roll>=g1&&roll<=g2;
+  const cur=0,target=360*(fast?3:6)+roll,dur=fast?700:2600,t0=performance.now();
+  let lastTick=0;
+
+  function step(now){
+    const p=Math.min((now-t0)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    const ang=cur+(target-cur)*ease;
+    setArrowDeg(ang%360);
+    if(ang-lastTick>24){lastTick=ang;sfxTick()}
+    if(p<1)requestAnimationFrame(step);
+    else{
+      if(performance.now()-_tStart>dur+900){
+        bal=5000;_lastSafeBal=5000;streak=0;busy=false;
+        try{_rem(SAVE_KEY)}catch(e){}
+        upd();drawSlots();
+        return toast("Обнаружена пауза отладчика — прогресс сброшен!",false);
+      }
+      busy=false;stats.total++;
+      if(win){
+        stats.wins++;
+        let prize=tg,jpMult=0;
+        if((streak>0||hitGold)&&_rnd()<0.12){
+          const jps=[2,3,5,10];jpMult=jps[Math.floor(_rnd()*jps.length)];
+          prize=findByPrice(tg.p*jpMult,tg.p*1.2)||{id:999998,n:tg.n+" [JP x"+jpMult+"]",p:+(tg.p*jpMult).toFixed(2),c:"#ffd700",img:tg.img};
+        }
+        if(prize.p>stats.best)stats.best=prize.p;
+        stats.hist.unshift({ok:true,from:st.n,to:prize.n,pr:prize.p});
+        const w=Object.assign({uid:++uid},prize);
+        if(jpMult>0){
+          const wb=document.getElementById("wheelBox");wb.classList.add("jp-on");setTimeout(()=>wb.classList.remove("jp-on"),1600);
+          sfxGold();spawnSparks("gold");streak++;inv.push(w);left=w;right=pickNextX2(w);
+          toast("🎰 ДЖЕКПОТ x"+jpMult+"! "+prize.n+" ("+fmt(prize.p)+" 🪙)",2);
+        }else if(streak>0||hitGold){
+          sfxGold();spawnSparks("gold");streak++;inv.push(w);left=w;right=pickNextX2(w);
+          toast(streak===1?"⭐ ЗОЛОТОЙ СЕКТОР! СТРИК X2!":"🔥 СТРИК "+streak+"x! Дальше X2!",2);
+        }else{
+          sfxWin();spawnSparks("win");inv.push(w);left=null;right=null;
+          toast("Выигрыш: "+prize.n+" ("+fmt(prize.p)+" 🪙)",true);
+        }
+      }else{
+        sfxLose();spawnSparks("lose");
+        stats.hist.unshift({ok:false,from:st.n,to:tg.n,pr:st.p});
+        if(streak>0){
+          const saved=Object.assign({uid:++uid},st);inv.push(saved);
+          toast("🛡️ СТРИК ОКОНЧЕН! Забрали "+st.n,2);
+        }else{
+          toast("Не повезло! Скин сгорел",false);
+        }
+        streak=0;left=null;right=null;
+      }
+      upd();drawSlots();
+    }
+  }
+  requestAnimationFrame(step);
+};
+
+load();
+document.getElementById("btnSnd").textContent=sndOn?"🔊":"🔇";
+setArrowDeg(0);upd();drawSlots();renderCases();
+})();
 </script>
 </body>
 </html>
-  
