@@ -24,7 +24,6 @@ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 background-image:linear-gradient(rgba(168,85,247,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.05) 1px,transparent 1px);
 background-size:44px 44px;mask-image:radial-gradient(circle at 50% 35%,#000 35%,transparent 85%)
 }
-/* ===== ОГРАНЁННЫЕ КРИСТАЛЛЫ (чистый CSS, без фильтров) ===== */
 .bg-crys{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .crys{position:absolute;will-change:transform;animation:floatCrys linear infinite}
 .gem{position:relative;width:100%;height:100%;clip-path:polygon(50% 0,88% 14%,100% 42%,50% 100%,0 42%,12% 14%)}
@@ -240,6 +239,18 @@ z-index:99;opacity:0;pointer-events:none;transition:.22s;
 box-shadow:0 12px 32px rgba(0,0,0,.65)
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(2px)}
+/* ===== АДМИН-ПАНЕЛЬ ===== */
+.adm-sec{background:rgba(20,13,36,.92);border:1px solid #3a2c5c;border-radius:12px;padding:12px}
+.adm-title{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#c084fc;margin-bottom:9px;text-transform:uppercase}
+.adm-row{display:flex;gap:6px;flex-wrap:wrap}
+.adm-btn{flex:1 1 auto;background:linear-gradient(180deg,#211736,#171026);border:1px solid #3a2b58;color:#e9defc;font-weight:800;font-size:12px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:.15s;min-width:70px}
+.adm-btn:hover{border-color:#a855f7;transform:translateY(-1px)}
+.adm-btn.gold{border-color:#f1c40f;color:#ffd700}
+.adm-btn.on{background:linear-gradient(180deg,#4a3d14,#2c230a);border-color:#f1c40f;color:#ffd700;box-shadow:0 0 12px rgba(241,196,15,.35)}
+.adm-input{flex:1 1 110px;min-width:0;background:#0f0a1a;border:1px solid #342553;color:#fff;padding:9px 10px;border-radius:9px;font-size:13px;outline:none;font-weight:700}
+.adm-input:focus{border-color:#a855f7}
+.adm-danger{border-color:#7e2437;color:#ff8a80}
+.adm-danger:hover{border-color:#e74c3c}
 header{z-index:15 !important}
 .modal{z-index:100 !important}
 .toast{z-index:110 !important}
@@ -274,6 +285,7 @@ header{z-index:15 !important}
 <button class="btn-top" id="btnNewProf" title="Новый профиль">+👤</button>
 <button class="btn-top" id="btnRenProf" title="Переименовать профиль">✏️</button>
 <button class="btn-top" id="btnDelProf" title="Удалить профиль">❌</button>
+<button class="btn-top" id="btnAdmin" title="Админ-панель" style="display:none;background:linear-gradient(180deg,#3a2f10,#241c07);border-color:#f1c40f;color:#ffd700">🛠️</button>
 <button class="btn-top" id="btnSnd">🔊</button>
 <button class="btn-top" id="btnAdd">+</button>
 <button class="btn-top" id="btnInv">🎒</button>
@@ -374,6 +386,57 @@ header{z-index:15 !important}
 <div class="grid" id="grid"></div>
 </div>
 </div>
+<div class="modal" id="adminModal">
+<div class="m-card" style="max-width:540px;border-color:#6b5518">
+<div class="m-head" style="border-bottom-color:#3d2f10">
+<div style="font-weight:900;color:#ffd700;letter-spacing:1.5px;font-size:14px">🛠️ АДМИН-ПАНЕЛЬ</div>
+<button class="btn-top" id="btnAdminClose">✕</button>
+</div>
+<div style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;max-height:calc(86vh - 52px)">
+<div class="adm-sec">
+<div class="adm-title">💰 Баланс</div>
+<div class="adm-row" id="admCoins">
+<button class="adm-btn" data-add="10000">+10 000</button>
+<button class="adm-btn" data-add="100000">+100 000</button>
+<button class="adm-btn" data-add="1000000">+1 000 000</button>
+</div>
+<div class="adm-row" style="margin-top:8px">
+<input class="adm-input" id="admBalInp" type="number" placeholder="Точная сумма 🪙">
+<button class="adm-btn gold" id="admBalSet" style="flex:0 0 auto">Установить</button>
+</div>
+</div>
+<div class="adm-sec">
+<div class="adm-title">🎁 Выдача скинов</div>
+<div class="adm-row" id="admGive">
+<button class="adm-btn gold" data-give="dragon lore">🐲 Dragon Lore</button>
+<button class="adm-btn gold" data-give="karambit">🌙 Karambit</button>
+<button class="adm-btn gold" data-give="butterfly">🦋 Butterfly</button>
+<button class="adm-btn gold" data-give="howl">🔥 Howl</button>
+<button class="adm-btn" data-givemin="100000">🎲 Рандом от 100к</button>
+<button class="adm-btn" data-givemin="1000000">💎 Рандом от 1млн</button>
+</div>
+</div>
+<div class="adm-sec">
+<div class="adm-title">⚙️ Читы</div>
+<div class="adm-row">
+<button class="adm-btn" id="tglGod">😇 God Mode: ВЫКЛ</button>
+<button class="adm-btn" id="tglFree">🆓 Бесплатные кейсы: ВЫКЛ</button>
+<button class="adm-btn" id="tglFast">⚡ Быстрый режим: ВЫКЛ</button>
+<button class="adm-btn" id="tglSnd">🔊 Звук: ВКЛ</button>
+</div>
+</div>
+<div class="adm-sec" style="border-color:#5c2333">
+<div class="adm-title" style="color:#ff8a80">🗑️ Данные</div>
+<div class="adm-row">
+<button class="adm-btn adm-danger" id="btnAdmStats">Сброс статистики</button>
+<button class="adm-btn adm-danger" id="btnAdmInv">Очистить инвентарь</button>
+<button class="adm-btn adm-danger" id="btnAdmCodes">Сброс промокодов</button>
+<button class="adm-btn adm-danger" id="btnAdmWipe">Сброс профиля</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 <script>
 (()=>{
 "use strict";
@@ -452,7 +515,7 @@ const CASES=[
 {id:"c36",n:"Кейс «Император»",ico:"🪐",price:250000,min:80000,max:100000000}
 ];
 let selCase=CASES[0];
-let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
+let items=PRESET.slice(),bal=5000,uid=20,tab="inv",busy=false,fast=false,rot=0,left=null,right=null,sortAsc=true,streak=0,sndOn=true,adminMode=false,godMode=false,freeCases=false,usedCodes=new Array(),visList=new Array(),visLim=120,actx=null;
 let inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 let stats={total:0,wins:0,best:0,hist:new Array()};
 (function initCrys(){
@@ -606,18 +669,6 @@ sp.style.setProperty("--dx",Math.cos(a)*dist+"px");
 sp.style.setProperty("--dy",Math.sin(a)*dist+"px");
 fx.appendChild(sp);setTimeout(()=>sp.remove(),900);
 }
-function strikeLightning(){
-tone(140,0.35,"sawtooth",0.12);
-setTimeout(()=>tone(75,0.45,"square",0.10),60);
-const fl=document.createElement("div");fl.className="bolt-fx";
-document.body.appendChild(fl);setTimeout(()=>fl.remove(),700);
-const svg=document.createElementNS(atob("aHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmc="),"svg");
-svg.setAttribute("viewBox","0 0 200 600");svg.setAttribute("class","bolt-svg");
-const xOff=Math.round((Math.random()-0.5)*180);
-svg.style.left="calc(50% + "+xOff+"px)";
-svg.innerHTML='<polygon points="115,0 45,260 98,260 35,600 165,295 108,295 155,0" fill="#fff9c4" stroke="#c084fc" stroke-width="4"/>';
-document.body.appendChild(svg);setTimeout(()=>svg.remove(),700);
-}
 }
 function makePic(x){
 if(x.img){const im=document.createElement("img");im.src=x.img;im.loading="lazy";im.decoding="async";return im}
@@ -644,7 +695,7 @@ right=best;
 }
 let _lastSafeBal=5000, _allowInc=0;
 function calcSig(o){
-const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+_str(o.inv)+"|"+_str(o.stats)+"|"+_str(o.usedCodes);
+const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+_str(o.inv)+"|"+_str(o.stats)+"|"+_str(o.usedCodes)+"|"+(o.adminMode?1:0)+(o.godMode?1:0)+(o.freeCases?1:0);
 let h1=0x811c9dc5,h2=0x1b873593;
 for(let i=0;i<raw.length;i++){
 const c=raw.charCodeAt(i);
@@ -663,7 +714,7 @@ _rem(SAVE_KEY);toast("Обнаружена подмена данных — пр�
 }
 _allowInc=0;
 _lastSafeBal=bal;
-const payload={bal:+bal.toFixed(2),uid,inv,stats,usedCodes,sndOn};
+const payload={bal:+bal.toFixed(2),uid,inv,stats,usedCodes,sndOn,adminMode,godMode,freeCases};
 payload.sig=calcSig(payload);
 _set(SAVE_KEY,_str(payload));
 }catch(e){}
@@ -678,6 +729,8 @@ setTimeout(()=>toast("Обнаружена подмена данных — пр�
 return;
 }
 bal=d.bal;_lastSafeBal=bal;uid=d.uid??20;inv=d.inv;stats=d.stats||stats;usedCodes=d.usedCodes;sndOn=d.sndOn??true;
+adminMode=!!d.adminMode;godMode=!!d.godMode;freeCases=!!d.freeCases;
+updAdminBtn();
 }catch(e){
 try{_rem(SAVE_KEY)}catch(_){}
 }
@@ -754,6 +807,7 @@ const mid=pool[Math.floor(pool.length*0.52)];
 return mid?Math.round(mid.p*0.95):c.price;
 }
 function pickWeightedDrop(c,pool){
+if(godMode){return pool[pool.length-1]}
 const pr=getCasePrice(c);
 const cheap=pool.filter(x=>x.p<pr);
 const rich=pool.filter(x=>x.p>=pr);
@@ -800,9 +854,10 @@ el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();setTimeout(()=
 cg.appendChild(el);
 });
 const totalP=getCasePrice(selCase)*caseCount;
+const priceTxt=freeCases?"FREE 🆓":fmt(totalP)+" 🪙";
 document.getElementById("curCaseTitle").textContent=selCase.n;
-document.getElementById("curCasePrice").textContent=fmt(totalP)+" 🪙";
-document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+fmt(totalP)+" 🪙)";
+document.getElementById("curCasePrice").textContent=priceTxt;
+document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+priceTxt+")";
 document.querySelectorAll("#caseCnt button").forEach(b=>b.classList.toggle("active",+b.dataset.c===caseCount));
 const pool=getCasePool(selCase),cd=document.getElementById("caseDrops");cd.innerHTML="";
 const step=Math.max(1,Math.floor(pool.length/16));
@@ -823,9 +878,10 @@ sfxClick();caseCount=+b.dataset.c;renderCases();
 document.getElementById("openCaseBtn").onclick=function(){
 if(busy)return;
 const totalP=getCasePrice(selCase)*caseCount;
-if(bal<totalP)return toast("Недостаточно коинов!",false);
+const cost=freeCases?0:totalP;
+if(bal<cost)return toast("Недостаточно коинов!",false);
 busy=true;document.getElementById("openCaseBtn").disabled=true;
-bal-=totalP;upd();
+bal-=cost;upd();
 const pool=getCasePool(selCase),stack=document.getElementById("rStack");
 stack.innerHTML="";
 const lanes=[];
@@ -922,7 +978,13 @@ const v=prompt("Введите код пополнения:");
 isPrompt=false;_lastTick=performance.now();
 if(v===null)return;
 const c=v.trim().toUpperCase();
-if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+if(c==="OFFLINE2012"){
+adminMode=!adminMode;
+if(!adminMode){godMode=false;freeCases=false;closeAdminModal();renderCases();}
+updAdminBtn();upd();sfxGold();
+toast(adminMode?"🛠️ РЕЖИМ АДМИНА ВКЛЮЧЁН — кнопка 🛠️ в меню сверху":"🛠️ Режим админа выключен",adminMode?2:true);
+}
+else if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
 else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
 if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
 else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
@@ -945,6 +1007,53 @@ if(p===curProf)opt.selected=true;
 sel.appendChild(opt);
 });
 }
+function updAdminBtn(){document.getElementById("btnAdmin").style.display=adminMode?"":"none"}
+function resetAdminFlags(){adminMode=false;godMode=false;freeCases=false;updAdminBtn()}
+function setTgl(id,on,label){const b=document.getElementById(id);b.classList.toggle("on",on);b.textContent=label+": "+(on?"ВКЛ":"ВЫКЛ")}
+function refreshAdminToggles(){
+setTgl("tglGod",godMode,"😇 God Mode");
+setTgl("tglFree",freeCases,"🆓 Бесплатные кейсы");
+setTgl("tglFast",fast,"⚡ Быстрый режим");
+setTgl("tglSnd",sndOn,"🔊 Звук");
+}
+function openAdminModal(){if(!adminMode)return;sfxClick();refreshAdminToggles();document.getElementById("adminModal").classList.add("open")}
+function closeAdminModal(){document.getElementById("adminModal").classList.remove("open")}
+function addCoins(n){_allowInc+=n;bal+=n;upd();sfxWin();toast("+"+fmt(n)+" 🪙",true)}
+function giveByKw(kw){
+const cand=items.filter(x=>x.n.toLowerCase().indexOf(kw)!==-1);
+if(!cand.length)return toast("Предмет не найден",false);
+let best=cand[0];cand.forEach(x=>{if(x.p>best.p)best=x});
+inv.push(Object.assign({uid:++uid},best));upd();sfxGold();toast("Выдано: "+best.n,2);
+}
+function giveRandomMin(m){
+const cand=items.filter(x=>x.p>=m);
+if(!cand.length)return toast("Нет предметов",false);
+const x=cand[Math.floor(Math.random()*cand.length)];
+inv.push(Object.assign({uid:++uid},x));upd();sfxGold();toast("Выдано: "+x.n,2);
+}
+document.getElementById("btnAdmin").onclick=openAdminModal;
+document.getElementById("btnAdminClose").onclick=()=>{sfxClick();closeAdminModal()};
+document.getElementById("admCoins").onclick=e=>{const b=e.target.closest("button");if(b)addCoins(+b.dataset.add)};
+document.getElementById("admBalSet").onclick=()=>{
+const v=parseFloat(String(document.getElementById("admBalInp").value).replace(",","."));
+if(isNaN(v)||v<0)return toast("Некорректная сумма",false);
+const nv=Math.min(v,1e9);const diff=nv-bal;if(diff>0)_allowInc+=diff;
+bal=nv;upd();sfxWin();toast("Баланс установлен: "+fmt(bal)+" 🪙",true);
+document.getElementById("admBalInp").value="";
+};
+document.getElementById("admGive").onclick=e=>{
+const b=e.target.closest("button");if(!b)return;sfxClick();
+if(b.dataset.give)giveByKw(b.dataset.give);
+else if(b.dataset.givemin)giveRandomMin(+b.dataset.givemin);
+};
+document.getElementById("tglGod").onclick=()=>{sfxClick();godMode=!godMode;refreshAdminToggles();save();toast("😇 God Mode: "+(godMode?"ВКЛ — всегда победа":"ВЫКЛ"),godMode)};
+document.getElementById("tglFree").onclick=()=>{sfxClick();freeCases=!freeCases;refreshAdminToggles();renderCases();save();toast("🆓 Бесплатные кейсы: "+(freeCases?"ВКЛ":"ВЫКЛ"),freeCases)};
+document.getElementById("tglFast").onclick=()=>{toggleFast();refreshAdminToggles()};
+document.getElementById("tglSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd();refreshAdminToggles()};
+document.getElementById("btnAdmStats").onclick=()=>{sfxClick();stats={total:0,wins:0,best:0,hist:new Array()};upd();toast("Статистика сброшена",true)};
+document.getElementById("btnAdmInv").onclick=()=>{sfxClick();if(!confirm("Очистить весь инвентарь?"))return;inv=new Array();left=null;right=null;streak=0;upd();drawSlots();toast("Инвентарь очищен",true)};
+document.getElementById("btnAdmCodes").onclick=()=>{sfxClick();usedCodes=new Array();upd();toast("Использованные промокоды сброшены",true)};
+document.getElementById("btnAdmWipe").onclick=()=>{sfxClick();if(!confirm("Полностью сбросить прогресс профиля?"))return;bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=new Array();inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];stats={total:0,wins:0,best:0,hist:new Array()};upd();drawSlots();renderCases();toast("Профиль сброшен",true)};
 renderProfs();
 document.getElementById("profSelect").onchange=function(){
 if(busy){renderProfs();return;}
@@ -954,7 +1063,8 @@ SAVE_KEY="crystalskins_rub_v3_"+curProf;
 bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
 inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 stats={total:0,wins:0,best:0,hist:[]};
-load();upd();drawBox();drawSlots();
+resetAdminFlags();
+load();upd();drawBox();drawSlots();renderCases();
 toast("Профиль: "+curProf,true);
 };
 document.getElementById("btnNewProf").onclick=()=>{
@@ -975,6 +1085,7 @@ SAVE_KEY="crystalskins_rub_v3_"+curProf;
 bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
 inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 stats={total:0,wins:0,best:0,hist:[]};
+resetAdminFlags();
 save();renderProfs();upd();drawBox();drawSlots();
 toast("Создан профиль: "+clean,true);
 };
@@ -1017,7 +1128,8 @@ SAVE_KEY="crystalskins_rub_v3_"+curProf;
 bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
 inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 stats={total:0,wins:0,best:0,hist:[]};
-load();renderProfs();upd();drawBox();drawSlots();
+resetAdminFlags();
+load();renderProfs();upd();drawBox();drawSlots();renderCases();
 toast("Профиль удалён. Активен: "+curProf,true);
 };
 document.getElementById("btnInv").onclick=()=>openBox("inv");
@@ -1054,7 +1166,9 @@ busy=true;document.getElementById("upBtn").disabled=true;
 const st=left,tg=right;
 inv=inv.filter(x=>x.uid!==st.uid);upd();
 const ch=Math.min((st.p/tg.p)*92,85),deg=(ch/100)*360,gHalf=deg*0.075,g1=deg*0.5-gHalf,g2=deg*0.5+gHalf;
-const stop=Math.random()*360,win=stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
+let stop=Math.random()*360;
+if(godMode)stop=deg*0.5;
+const win=godMode?true:stop<=deg,hitGold=win&&stop>=g1&&stop<=g2,dur=fast?650:2800;
 const startRot=rot;
 const endRot=rot+(fast?2:5)*360+((stop-(rot%360)+360)%360);
 rot=endRot;
@@ -1103,7 +1217,7 @@ toast("НЕУДАЧА! Сгорело",false);
 stats.hist=stats.hist.slice(0,20);upd();drawSlots();
 },dur+100);
 };
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBox()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeBox();closeAdminModal();}});
 setArrowDeg(0);load();upd();drawSlots();renderCases();
 })();
 </script>
