@@ -186,7 +186,6 @@ header{
 .r-item span{font-size:10px;font-weight:700;color:#cbd8e6;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .r-item b{font-size:11px;color:#2ecc71}
 .case-drop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:10px}
-
 .modal{position:fixed;inset:0;background:rgba(4,7,11,.85);backdrop-filter:blur(10px);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex;animation:fadeView .2s ease}
 .m-card{background:linear-gradient(180deg,#151e2b,#0e141e);border:1px solid #2a3c52;border-radius:18px;width:100%;max-width:700px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.8)}
@@ -627,7 +626,7 @@ function pickNextX2(){
   items.forEach(x=>{if(x.p>left.p&&Math.abs(x.p-left.p*2)<d){d=Math.abs(x.p-left.p*2);best=x}});
   right=best;
 }
-let _lastSafeBal=5000;
+let _lastSafeBal=5000, _allowInc=0;
 function calcSig(o){
   const raw="CS2_SALT_991#"+Number(o.bal).toFixed(2)+"|"+o.uid+"|"+_str(o.inv)+"|"+_str(o.stats)+"|"+_str(o.usedCodes);
   let h1=0x811c9dc5,h2=0x1b873593;
@@ -640,18 +639,19 @@ function calcSig(o){
 }
 function save(){
   try{
-    if(bal-_lastSafeBal>30000.01||streak>25||stats.wins>stats.total){
-      bal=5000;streak=0;stats={total:0,wins:0,best:0,hist:[]};
+    const diff=+(bal-_lastSafeBal).toFixed(2);
+    if(diff>_allowInc+0.05||streak>50||stats.wins>stats.total||bal<0||isNaN(bal)){
+      bal=5000;_lastSafeBal=5000;_allowInc=0;streak=0;stats={total:0,wins:0,best:0,hist:[]};
       inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
       _rem(SAVE_KEY);toast("Обнаружена подмена данных — прогресс сброшен!",false);
     }
+    _allowInc=0;
     _lastSafeBal=bal;
     const payload={bal:+bal.toFixed(2),uid,inv,stats,usedCodes,sndOn};
     payload.sig=calcSig(payload);
     _set(SAVE_KEY,_str(payload));
   }catch(e){}
-}
-function load(){
+}function load(){
   try{
     const raw=_get(SAVE_KEY);
     if(!raw)return;
@@ -906,7 +906,7 @@ document.getElementById("grid").onclick=function(e){
   if(a==="L"){left=inv.find(x=>x.uid===i);if(right&&right.p<=left.p)right=null;closeBox();drawSlots()}
   if(a==="R"){const f=items.find(x=>x.id===i);if(left&&f.p<=left.p)return toast("Нужен скин дороже",false);right=f;closeBox();drawSlots()}
   if(a==="B"){const f=items.find(x=>x.id===i);if(bal<f.p)return toast("Мало коинов",false);bal-=f.p;inv.push(Object.assign({uid:++uid},f));upd();drawBox();toast("Куплено!",true)}
-  if(a==="S"){const idx=inv.findIndex(x=>x.uid===i);if(idx<0)return;if(left&&left.uid===i)left=null;bal+=inv[idx].p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
+ if(a==="S"){const idx=inv.findIndex(x=>x.uid===i);if(idx<0)return;if(left&&left.uid===i)left=null;_allowInc=inv[idx].p;bal+=inv[idx].p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
 };
 document.getElementById("btnSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("btnAdd").onclick=()=>{
@@ -916,14 +916,14 @@ document.getElementById("btnAdd").onclick=()=>{
   isPrompt=false;_lastTick=performance.now();
   if(v===null)return;
   const c=v.trim().toUpperCase();
-  if(c==="@2012"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+  if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
   else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
     if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
-    else{usedCodes.push(c);bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
+   else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
   }else{sfxLose();toast("Неверный код!",false)}
 };
 document.getElementById("btnReset").onclick=()=>{
-  if(busy)return;sfxClick();bal=5000;uid=20;left=null;right=null;streak=0;usedCodes=new Array();
+  if(busy)return;sfxClick();bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=new Array();
   inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
   stats={total:0,wins:0,best:0,hist:new Array()};
   try{localStorage.removeItem(SAVE_KEY)}catch(e){}
@@ -942,7 +942,7 @@ document.getElementById("btnSellAll").onclick=()=>{
   if(busy||!inv.length)return;
   const sum=inv.reduce((a,x)=>a+x.p,0);
   if(!confirm("Продать все скины ("+inv.length+" шт.) за "+fmt(sum)+" 🪙?"))return;
-  sfxWin();bal+=sum;inv=new Array();left=null;right=null;
+  sfxWin();_allowInc=sum;bal+=sum;;inv=new Array();left=null;right=null;
   upd();drawBox();drawSlots();
   toast("Продано всё на "+fmt(sum)+" 🪙",true);
 };
