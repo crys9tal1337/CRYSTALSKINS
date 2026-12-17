@@ -251,20 +251,22 @@ header{
 <div class="fx-layer" id="fxLayer"></div>
 <div class="toast" id="toast"></div>
 
-<header>
-  <div class="logo">CRYSTAL<br>SKINS</div>
-  <div class="nav-modes">
-    <button id="tabUpg" class="active">⚡ Апгрейд</button>
-    <button id="tabCase">📦 Кейсы</button>
-  </div>
-  <div class="bal">💎 <b id="balEl">5,000.00</b> 🪙</div>
-  <div>
-    <button class="btn-top" id="btnSnd">🔊</button>
-    <button class="btn-top" id="btnAdd">+</button>
-    <button class="btn-top" id="btnInv">🎒</button>
-    <button class="btn-top" id="btnReset">🗑️</button>
-  </div>
-</header>
+  <header>
+    <div class="logo">CRYSTAL<br>SKINS</div>
+    <div class="nav-modes">
+      <button id="tabUpg" class="active">⚡ Апгрейд</button>
+      <button id="tabCase">💼 Кейсы</button>
+    </div>
+    <div class="bal">💎 <b id="balEl">5,000.00</b> ₽</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <select id="profSelect" style="background:#1a1e29;color:#fff;border:1px solid #2c3242;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer"></select>
+      <button class="btn-top" id="btnNewProf" title="Новый профиль">+👤</button>
+      <button class="btn-top" id="btnSnd">🔊</button>
+      <button class="btn-top" id="btnAdd">+</button>
+      <button class="btn-top" id="btnInv">🎒</button>
+      <button class="btn-top" id="btnReset">🗑️</button>
+    </div>
+  </header>
 
 <div class="wrap">
   <div id="viewUpg" class="view active">
@@ -393,7 +395,10 @@ setInterval(()=>{
   _lastTick=performance.now();
 },800);
 Object.freeze(Math);
-const SAVE_KEY="crystalskins_rub_v3";
+let profiles=_prs(_get("crystalskins_profiles")||"null")||["Игрок 1"];
+let curProf=_get("crystalskins_cur_user")||profiles[0];
+if(!profiles.includes(curProf))curProf=profiles[0];
+let SAVE_KEY="crystalskins_rub_v3_"+curProf;
 const RATE=95;
 const PRESET=[
   {id:1,n:"P250 | Sand Dune",p:45,c:"#b0c3d9"},
@@ -928,6 +933,51 @@ document.getElementById("btnReset").onclick=()=>{
   stats={total:0,wins:0,best:0,hist:new Array()};
   try{localStorage.removeItem(SAVE_KEY)}catch(e){}
   upd();drawSlots();toast("Прогресс сброшен",true);
+};
+  function renderProfs(){
+  const sel=document.getElementById("profSelect");
+  sel.innerHTML="";
+  profiles.forEach(p=>{
+    const opt=document.createElement("option");
+    opt.value=p;opt.textContent="👤 "+p;
+    if(p===curProf)opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+renderProfs();
+
+document.getElementById("profSelect").onchange=function(){
+  if(busy){renderProfs();return;}
+  curProf=this.value;
+  _set("crystalskins_cur_user",curProf);
+  SAVE_KEY="crystalskins_rub_v3_"+curProf;
+  bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
+  inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+  stats={total:0,wins:0,best:0,hist:[]};
+  load();upd();drawBox();drawSlots();
+  toast("Профиль: "+curProf,true);
+};
+
+document.getElementById("btnNewProf").onclick=()=>{
+  if(busy)return;
+  sfxClick();
+  isPrompt=true;
+  const name=prompt("Введите имя нового профиля (до 15 символов):");
+  isPrompt=false;_lastTick=performance.now();
+  if(!name)return;
+  const clean=name.trim().slice(0,15);
+  if(!clean)return;
+  if(profiles.includes(clean)){toast("Такой профиль уже есть!",false);return;}
+  profiles.push(clean);
+  _set("crystalskins_profiles",_str(profiles));
+  curProf=clean;
+  _set("crystalskins_cur_user",curProf);
+  SAVE_KEY="crystalskins_rub_v3_"+curProf;
+  bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
+  inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+  stats={total:0,wins:0,best:0,hist:[]};
+  save();renderProfs();upd();drawBox();drawSlots();
+  toast("Создан профиль: "+clean,true);
 };
 document.getElementById("btnInv").onclick=()=>openBox("inv");
 document.getElementById("sLeft").onclick=()=>openBox("inv");
