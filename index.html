@@ -512,8 +512,8 @@ window.addEventListener("storage",e=>{if(e.key===SAVE_KEY)save()});
 function upd(){
   document.getElementById("balEl").textContent=fmt(bal);
   document.getElementById("invCnt").textContent=inv.length;
-  document.getElementById("stTotal").textContent=stats.total;
-  document.getElementById("stWins").textContent=stats.wins;
+  document.getElementById("stTot").textContent=stats.total;
+  document.getElementById("stWin").textContent=stats.wins;
   document.getElementById("stBest").textContent=fmt(stats.best)+" 🪙";
   const hl=document.getElementById("histList");hl.innerHTML="";
   if(!stats.hist.length)hl.innerHTML='<div style="font-size:11px;color:#526173">Пока нет апгрейдов</div>';
