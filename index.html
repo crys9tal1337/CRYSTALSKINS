@@ -378,8 +378,9 @@ const _get=Storage.prototype.getItem.bind(localStorage);
 const _rem=Storage.prototype.removeItem.bind(localStorage);
 const _str=JSON.stringify.bind(JSON);
 const _prs=JSON.parse.bind(JSON);
-  let _lastTick=performance.now();
+  let _lastTick=performance.now(), isPrompt=false;
 setInterval(()=>{
+    if(isPrompt){_lastTick=performance.now();return;}
   const t0=performance.now();
   (function(){}).constructor("debugger")();
   const dt=performance.now()-t0;
@@ -800,7 +801,7 @@ function renderCases(){
     const nm=document.createElement("div");nm.style.cssText="font-size:10px;font-weight:700";nm.textContent=x.n;
     d.append(pic,nm);cd.appendChild(d);
   }
-  const stack=document.getElementById("rStack");stack.innerHTML="";В
+  const stack=document.getElementById("rStack");stack.innerHTML="";
   for(let k=0;k<caseCount;k++)stack.appendChild(buildStripEl(pool,null,0).wrap);
 }
 
@@ -909,7 +910,11 @@ document.getElementById("grid").onclick=function(e){
 };
 document.getElementById("btnSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd()};
 document.getElementById("btnAdd").onclick=()=>{
-  sfxClick();const v=prompt("Введите код пополнения:");if(v===null)return;
+  sfxClick();
+  isPrompt=true;
+  const v=prompt("Введите код пополнения:");
+  isPrompt=false;_lastTick=performance.now();
+  if(v===null)return;
   const c=v.trim().toUpperCase();
   if(c==="@2012"){bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
   else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
