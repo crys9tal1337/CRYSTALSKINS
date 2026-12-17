@@ -145,6 +145,163 @@ header{
 
 .modal{position:fixed;inset:0;background:rgba(4,7,11,.9);z-index:200;display:none;align-items:center;justify-content:center;padding:12px}
 .modal.open{display:flex}
+  </style>
+  </head>
+  <body>
+.m-card{background:linear-gradient(180deg,#151e2b,#0e141e);border:1px solid #2a3c52;border-radius:18px;width:100%;max-width:700px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #1f2c3d}
+.tabs{display:flex;gap:8px}
+.tabs button{background:#182230;border:1px solid #27374b;color:#9bb0c7;padding:7px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
+.tabs button.active{background:#2ecc71;border-color:#2ecc71;color:#06120b}
+.search{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #1f2c3d;flex-wrap:wrap;align-items:center}
+.search input{flex:1 1 130px;min-width:0;background:#0b1017;border:1px solid #243346;color:#fff;padding:8px 10px;border-radius:10px;font-size:13px;outline:none}
+.search input#minP{flex:0 1 82px;max-width:86px}
+.search button{flex:0 0 auto;background:#182230;border:1px solid #27374b;color:#fff;padding:8px 11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.grid{padding:10px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;-webkit-overflow-scrolling:touch}
+.card{background:linear-gradient(180deg,#1a2433,#111823);border:1px solid #243448;border-bottom:3px solid #3498db;border-radius:13px;padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.card-pic{height:58px;display:flex;align-items:center;justify-content:center}
+.card-pic img{max-width:96px;max-height:54px;object-fit:contain}
+.card-btns{display:flex;gap:4px;width:100%;margin-top:auto}
+.card-btns button{flex:1;min-width:0;border:none;border-radius:8px;color:#fff;font-size:11px;font-weight:800;padding:7px 2px;cursor:pointer;white-space:nowrap}
+@media(max-width:640px){
+  .modal{align-items:flex-start;padding-top:12px}
+  .m-card{max-height:calc(100dvh - 24px)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+  .search button#btnSellAll{flex:1 1 100%;text-align:center}
+  .bg-crys{display:none}
+}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:rgba(18,27,38,.96);border:1px solid #2ecc71;color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:800;z-index:210;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+.bolt-fx{position:fixed;inset:0;pointer-events:none;z-index:220;animation:boltFlash .65s ease-out forwards}
+@keyframes boltFlash{0%{background:rgba(255,245,180,.55)}25%{background:rgba(130,210,255,.25)}50%{background:rgba(255,255,255,.45)}100%{background:transparent}}
+.bolt-svg{position:fixed;top:0;left:50%;transform:translateX(-50%);width:260px;height:100vh;pointer-events:none;z-index:221;animation:boltFade .65s ease-out forwards}
+@keyframes boltFade{0%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="bg-crys" id="bgCrys"></div>
+<div class="fx-layer" id="fxLayer"></div>
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">CRYSTAL<br>SKINS</div>
+  <div class="nav-modes">
+    <button id="tabUpg" class="active">⚡ Апгрейд</button>
+    <button id="tabCase">📦 Кейсы</button>
+  </div>
+  <div class="bal">💎 <b id="balEl">5,000.00</b> 🪙</div>
+  <div>
+    <button class="btn-top" id="btnSnd">🔊</button>
+    <button class="btn-top" id="btnAdd">➕</button>
+    <button class="btn-top" id="btnInv">🎒 <span id="invCnt">0</span></button>
+    <button class="btn-top" id="btnReset">🔄</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="viewUpg" class="view active">
+    <div class="title">АПГРЕЙДЕР</div>
+    <div class="sub">CRYSTALSKINS • 1 🪙 = 1 ₽</div>
+
+    <div class="wheel-box" id="wheelBox">
+      <div class="ring" id="ring">
+        <div class="ring-in">
+          <div class="ch-lbl">Шанс успеха</div>
+          <div class="ch-val" id="ch">0.00%</div>
+          <div class="st-sub" id="stSub">🔥 СТРИК X2</div>
+        </div>
+      </div>
+      <div class="arrow" id="arrow"></div>
+    </div>
+
+    <div class="slots" id="slotsBox">
+      <div class="slot" id="sLeft">
+        <div class="slot-price" id="pLeft"></div>
+        <div id="iLeft"><span class="slot-ph">🔫</span></div>
+        <div class="slot-name" id="nLeft">Выберите скин из инвентаря</div>
+      </div>
+      <div class="slot" id="sRight">
+        <div class="slot-price" id="pRight"></div>
+        <div id="iRight"><span class="slot-ph">🎯</span></div>
+        <div class="slot-name" id="nRight">Выберите желаемый скин</div>
+      </div>
+    </div>
+
+    <div class="act-row">
+      <button class="btn-up" id="upBtn" disabled>⌃ УЛУЧШИТЬ</button>
+      <button class="btn-fast" id="fBtn">⚡</button>
+    </div>
+
+    <div class="mults" id="mults">
+      <button data-m="1.5">X1.5</button>
+      <button data-m="2">X2</button>
+      <button data-m="3">X3</button>
+      <button data-m="5">X5</button>
+      <button data-m="7">X7</button>
+      <button data-m="10">X10</button>
+    </div>
+
+    <div class="bottom">
+      <div class="box">
+        <div class="stats-grid">
+          <div class="st-card"><span>Апгрейдов</span><b id="stTot">0</b></div>
+          <div class="st-card"><span>Успешных</span><b id="stWin" style="color:#2ecc71">0</b></div>
+          <div class="st-card"><span>Лучший выигрыш</span><b id="stBest" style="color:#ffd700">0 🪙</b></div>
+        </div>
+        <div class="hist-title">ПОСЛЕДНИЕ АПГРЕЙДЫ</div>
+        <div class="hist-list" id="histList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewCase" class="view">
+    <div class="title">ОТКРЫТИЕ КЕЙСОВ</div>
+    <div class="sub">ВЫБЕРИ КЕЙС И КРУТИ РУЛЕТКУ</div>
+
+    <div class="box" id="caseArena" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div>
+          <b id="curCaseTitle" style="font-size:15px">Кейс «Новичок»</b>
+          <span id="curCasePrice" style="color:#2ecc71;font-weight:900;margin-left:8px">150.00 🪙</span>
+        </div>
+        <div class="case-cnt" id="caseCnt">
+          <button data-c="1" class="active">x1</button>
+          <button data-c="2">x2</button>
+          <button data-c="3">x3</button>
+          <button data-c="5">x5</button>
+        </div>
+      </div>
+      <div class="roulette-stack" id="rStack"></div>
+      <div class="act-row">
+        <button class="btn-up" id="openCaseBtn">📦 ОТКРЫТЬ КЕЙС</button>
+        <button class="btn-fast" id="fCaseBtn">⚡</button>
+      </div>
+      <div class="hist-title">СОДЕРЖИМОЕ КЕЙСА</div>
+      <div class="case-drop-grid" id="caseDrops"></div>
+    </div>
+
+    <div class="cases-grid" id="casesGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="m-card">
+    <div class="m-head">
+      <div class="tabs">
+        <button id="tInv" class="active">Инвентарь</button>
+        <button id="tCat">Каталог скинов</button>
+      </div>
+      <button class="btn-top" id="btnClose">✕</button>
+    </div>
+    <div class="search">
+      <input id="q" placeholder="Поиск по названию...">
+      <input id="minP" type="number" placeholder="От 🪙">
+      <button id="btnSort">Цена ↑</button>
+      <button id="btnSellAll" style="background:#b03a2e;border-color:#e74c3c;display:none">Продать всё</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
 <script>
 (()=>{
 "use strict";
