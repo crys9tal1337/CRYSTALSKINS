@@ -258,12 +258,35 @@ header{
   .hdr-tools{width:100%;justify-content:space-between}
   #profSelect{max-width:95px}
 }
+  .dlg-back{position:fixed;inset:0;background:rgba(8,10,16,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.dlg-back.open{display:flex;animation:dlgFade .18s ease-out}
+@keyframes dlgFade{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.dlg-box{background:linear-gradient(160deg,#161b29,#0f131d);border:1px solid rgba(0,240,255,.4);box-shadow:0 0 28px rgba(138,43,226,.3),inset 0 0 16px rgba(0,240,255,.08);border-radius:16px;padding:20px;width:100%;max-width:340px;text-align:center;color:#fff}
+.dlg-title{font-size:15px;font-weight:800;margin-bottom:14px;letter-spacing:.3px}
+.dlg-inp{width:100%;background:rgba(0,0,0,.45);border:1px solid #2c354d;border-radius:10px;padding:10px 12px;color:#fff;font-size:14px;font-weight:700;outline:none;margin-bottom:16px;text-align:center;transition:.15s}
+.dlg-inp:focus{border-color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,.25)}
+.dlg-btns{display:flex;gap:8px;justify-content:center}
+.dlg-btn{flex:1;padding:10px;border:none;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
+.dlg-ok{background:linear-gradient(135deg,#00d2ff,#8a2be2);color:#fff;box-shadow:0 4px 14px rgba(0,210,255,.3)}
+.dlg-ok:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.dlg-cancel{background:rgba(255,255,255,.08);color:#a0aec0}
+.dlg-cancel:hover{background:rgba(255,255,255,.15);color:#fff}
 </style>
 </head>
 <body>
 <div class="bg-crys" id="bgCrys"></div>
 <div class="fx-layer" id="fxLayer"></div>
 <div class="toast" id="toast"></div>
+    <div class="dlg-back" id="customDialog">
+    <div class="dlg-box">
+      <div class="dlg-title" id="dlgTitle">Заголовок</div>
+      <input type="text" class="dlg-inp" id="dlgInput" autocomplete="off">
+      <div class="dlg-btns">
+        <button class="dlg-btn dlg-cancel" id="dlgCancel">Отмена</button>
+        <button class="dlg-btn dlg-ok" id="dlgOk">Подтвердить</button>
+      </div>
+    </div>
+  </div>
 
    <header>
     <div class="logo">CRYSTAL<br>SKINS</div>
@@ -934,17 +957,40 @@ document.getElementById("grid").onclick=function(e){
  if(a==="S"){const idx=inv.findIndex(x=>x.uid===i);if(idx<0)return;if(left&&left.uid===i)left=null;_allowInc=inv[idx].p;bal+=inv[idx].p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
 };
 document.getElementById("btnSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd()};
-document.getElementById("btnAdd").onclick=()=>{
+function askPrompt(title, defVal=""){
+  return new Promise(res=>{
+    const back=document.getElementById("customDialog"),inp=document.getElementById("dlgInput");
+    document.getElementById("dlgTitle").textContent=title;
+    inp.style.display="block";inp.value=defVal;
+    back.classList.add("open");
+    setTimeout(()=>{inp.focus();inp.select()},30);
+    const done=v=>{back.classList.remove("open");inp.onkeydown=null;res(v)};
+    document.getElementById("dlgOk").onclick=()=>{sfxClick();done(inp.value)};
+    document.getElementById("dlgCancel").onclick=()=>{sfxClick();done(null)};
+    inp.onkeydown=e=>{if(e.key==="Enter")done(inp.value);if(e.key==="Escape")done(null)};
+  });
+}
+function askConfirm(title){
+  return new Promise(res=>{
+    const back=document.getElementById("customDialog"),inp=document.getElementById("dlgInput");
+    document.getElementById("dlgTitle").textContent=title;
+    inp.style.display="none";
+    back.classList.add("open");
+    const done=v=>{back.classList.remove("open");res(v)};
+    document.getElementById("dlgOk").onclick=()=>{sfxClick();done(true)};
+    document.getElementById("dlgCancel").onclick=()=>{sfxClick();done(false)};
+  });
+}
+
+document.getElementById("btnAdd").onclick=async()=>{
   sfxClick();
-  isPrompt=true;
-  const v=prompt("Введите код пополнения:");
-  isPrompt=false;_lastTick=performance.now();
+  const v=await askPrompt("Введите код пополнения:");
   if(v===null)return;
   const c=v.trim().toUpperCase();
   if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
   else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
     if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
-   else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
+    else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
   }else{sfxLose();toast("Неверный код!",false)}
 };
 document.getElementById("btnReset").onclick=()=>{
