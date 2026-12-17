@@ -244,6 +244,20 @@ header{
 .bolt-svg{position:fixed;top:0;left:50%;transform:translateX(-50%);width:260px;height:100vh;pointer-events:none;z-index:121;filter:drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 36px #00e5ff);animation:boltFade .65s ease-out forwards}
 @keyframes boltFade{0%{opacity:1;transform:translateX(-50%) scaleX(1.1)}40%{opacity:.95}100%{opacity:0;transform:translateX(-50%) scaleX(.6)}}
 }
+  .hdr-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.prof-box{display:flex;align-items:center;gap:3px;background:rgba(20,24,36,.85);border:1px solid rgba(138,43,226,.45);box-shadow:0 0 12px rgba(0,240,255,.12);border-radius:10px;padding:3px 5px}
+#profSelect{background:transparent;color:#fff;border:none;outline:none;font-size:12px;font-weight:700;padding:4px 4px;cursor:pointer;max-width:115px}
+#profSelect option{background:#141824;color:#fff}
+.btn-mini{background:rgba(255,255,255,.06);color:#fff;border:none;border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;transition:.15s}
+.btn-mini:hover{background:rgba(0,240,255,.22);transform:translateY(-1px)}
+.btn-mini.danger:hover{background:rgba(235,75,75,.3)}
+.act-box{display:flex;align-items:center;gap:6px}
+.add-btn{background:linear-gradient(135deg,#00d2ff,#8a2be2)!important;color:#fff!important;font-weight:900;box-shadow:0 0 10px rgba(0,210,255,.35)}
+@media(max-width:600px){
+  header{gap:8px;padding:8px 10px}
+  .hdr-tools{width:100%;justify-content:space-between}
+  #profSelect{max-width:95px}
+}
 </style>
 </head>
 <body>
@@ -251,22 +265,26 @@ header{
 <div class="fx-layer" id="fxLayer"></div>
 <div class="toast" id="toast"></div>
 
-  <header>
+   <header>
     <div class="logo">CRYSTAL<br>SKINS</div>
     <div class="nav-modes">
       <button id="tabUpg" class="active">⚡ Апгрейд</button>
       <button id="tabCase">💼 Кейсы</button>
     </div>
     <div class="bal">💎 <b id="balEl">5,000.00</b> ₽</div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <select id="profSelect" style="background:#1a1e29;color:#fff;border:1px solid #2c3242;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer"></select>
-      <button class="btn-top" id="btnNewProf" title="Новый профиль">+👤</button>
-      <button class="btn-top" id="btnRenProf" title="Переименовать профиль">✏️</button>
-      <button class="btn-top" id="btnDelProf" title="Удалить профиль">❌</button>
-      <button class="btn-top" id="btnSnd">🔊</button>
-      <button class="btn-top" id="btnAdd">+</button>
-      <button class="btn-top" id="btnInv">🎒</button>
-      <button class="btn-top" id="btnReset">🗑️</button>
+    <div class="hdr-tools">
+      <div class="prof-box">
+        <select id="profSelect" title="Выбрать профиль"></select>
+        <button class="btn-mini" id="btnNewProf" title="Новый профиль">➕</button>
+        <button class="btn-mini" id="btnRenProf" title="Переименовать">✏️</button>
+        <button class="btn-mini danger" id="btnDelProf" title="Удалить">🗑️</button>
+      </div>
+      <div class="act-box">
+        <button class="btn-top" id="btnSnd" title="Звук">🔊</button>
+        <button class="btn-top add-btn" id="btnAdd" title="Промокод">+</button>
+        <button class="btn-top" id="btnInv" title="Инвентарь">🎒</button>
+        <button class="btn-top" id="btnReset" title="Сброс прогресса">🔄</button>
+      </div>
     </div>
   </header>
 
