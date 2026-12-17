@@ -261,6 +261,8 @@ header{
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
       <select id="profSelect" style="background:#1a1e29;color:#fff;border:1px solid #2c3242;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer"></select>
       <button class="btn-top" id="btnNewProf" title="Новый профиль">+👤</button>
+      <button class="btn-top" id="btnRenProf" title="Переименовать профиль">✏️</button>
+      <button class="btn-top" id="btnDelProf" title="Удалить профиль">❌</button>
       <button class="btn-top" id="btnSnd">🔊</button>
       <button class="btn-top" id="btnAdd">+</button>
       <button class="btn-top" id="btnInv">🎒</button>
@@ -978,6 +980,48 @@ document.getElementById("btnNewProf").onclick=()=>{
   stats={total:0,wins:0,best:0,hist:[]};
   save();renderProfs();upd();drawBox();drawSlots();
   toast("Создан профиль: "+clean,true);
+};
+  document.getElementById("btnRenProf").onclick=()=>{
+  if(busy)return;
+  sfxClick();
+  isPrompt=true;
+  const name=prompt("Новое имя для профиля «"+curProf+"» (до 15 символов):",curProf);
+  isPrompt=false;_lastTick=performance.now();
+  if(!name)return;
+  const clean=name.trim().slice(0,15);
+  if(!clean||clean===curProf)return;
+  if(profiles.includes(clean)){toast("Такой профиль уже есть!",false);return;}
+  const oldKey=SAVE_KEY;
+  const idx=profiles.indexOf(curProf);
+  if(idx!==-1)profiles[idx]=clean;
+  curProf=clean;
+  SAVE_KEY="crystalskins_rub_v3_"+curProf;
+  _set("crystalskins_profiles",_str(profiles));
+  _set("crystalskins_cur_user",curProf);
+  save();
+  try{_rem(oldKey)}catch(e){}
+  renderProfs();
+  toast("Профиль переименован в "+clean,true);
+};
+document.getElementById("btnDelProf").onclick=()=>{
+  if(busy)return;
+  sfxClick();
+  if(profiles.length<=1){toast("Нельзя удалить единственный профиль!",false);return;}
+  isPrompt=true;
+  const ok=confirm("Удалить профиль «"+curProf+"» и весь его прогресс?");
+  isPrompt=false;_lastTick=performance.now();
+  if(!ok)return;
+  try{_rem(SAVE_KEY)}catch(e){}
+  profiles=profiles.filter(p=>p!==curProf);
+  _set("crystalskins_profiles",_str(profiles));
+  curProf=profiles[0];
+  _set("crystalskins_cur_user",curProf);
+  SAVE_KEY="crystalskins_rub_v3_"+curProf;
+  bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;usedCodes=[];
+  inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
+  stats={total:0,wins:0,best:0,hist:[]};
+  load();renderProfs();upd();drawBox();drawSlots();
+  toast("Профиль удалён. Активен: "+curProf,true);
 };
 document.getElementById("btnInv").onclick=()=>openBox("inv");
 document.getElementById("sLeft").onclick=()=>openBox("inv");
