@@ -32,7 +32,7 @@ body.modal-open header{display:none !important}
 .gem::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,88% 14%,50% 34%,12% 14%);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.12))}
 .gem::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 34%,100% 42%,50% 100%,0 42%);background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(20,0,40,.35))}
 .g1{background:linear-gradient(160deg,#f5edff 0%,#c084fc 30%,#7c3aed 62%,#3b0f7e 100%)}
-.g2{background:linear-gradient(160deg,#ffe9fb 0%,#f0abfc 30%,#c026d3 62%,#701a75100%)}
+.g2{background:linear-gradient(160deg,#ffe9fb 0%,#f0abfc 30%,#c026d3 62%,#701a75 100%)}
 .g3{background:linear-gradient(160deg,#eef1ff 0%,#a5b4fc 30%,#6366f1 62%,#26226e 100%)}
 .bg-crys.paused .crys{animation-play-state:paused}
 @keyframes floatCrys{0%{transform:translateY(105vh) rotate(0deg)}50%{opacity:.9}100%{transform:translateY(-15vh) rotate(360deg)}}
@@ -92,7 +92,7 @@ background:linear-gradient(90deg,#e8dcfb,#fff,#e8dcfb);-webkit-background-clip:t
 .sub{text-align:center;font-size:12px;font-weight:800;letter-spacing:2.5px;color:#8d7fb0;margin-bottom:18px}
 .wheel-box{
 position:relative;width:290px;height:290px;margin:0 auto 22px;border-radius:50%;
-background:radial-gradient(circle,#221838 0%,#0e0918100%);
+background:radial-gradient(circle,#221838 0%,#0e0918 100%);
 border:2px solid rgba(168,85,247,.28);
 box-shadow:0 18px 45px rgba(0,0,0,.75),0 0 35px rgba(168,85,247,.16),inset 0 0 28px rgba(0,0,0,.9);
 display:flex;align-items:center;justify-content:center;transition:.3s
@@ -103,7 +103,7 @@ display:flex;align-items:center;justify-content:center;transition:.3s
 .ring{position:absolute;inset:14px;border-radius:50%;background:conic-gradient(from 180deg,#7c3aed 0deg,#2a2140 0deg);padding:18px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
 .ring-in{
 width:100%;height:100%;border-radius:50%;
-background:radial-gradient(circle at 30% 25%,#231838 0%,#0d0817100%);
+background:radial-gradient(circle at 30% 25%,#231838 0%,#0d0817 100%);
 border:1px solid rgba(255,255,255,.07);
 display:flex;flex-direction:column;align-items:center;justify-content:center;
 box-shadow:0 6px 20px rgba(0,0,0,.8),inset 0 4px 16px rgba(0,0,0,.85)
@@ -199,7 +199,7 @@ box-shadow:0 8px 22px rgba(0,0,0,.4)
 .case-cnt button.active{background:#a855f7;border-color:#a855f7;color:#160326;box-shadow:0 0 12px rgba(168,85,247,.45)}
 .roulette-stack{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .roulette-wrap{
-position:relative;height:138px;background:radial-gradient(circle at 50% 50%,#181028 0%,#0a0714100%);
+position:relative;height:138px;background:radial-gradient(circle at 50% 50%,#181028 0%,#0a0714 100%);
 border:2px solid #372a56;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 28px rgba(0,0,0,.95)
 }
 .roulette-wrap::before,.roulette-wrap::after{content:"";position:absolute;top:0;bottom:0;width:48px;z-index:6;pointer-events:none}
@@ -211,7 +211,7 @@ border:2px solid #372a56;border-radius:14px;overflow:hidden;box-shadow:inset 0 0
 .roulette-pin::after{bottom:0;border-bottom:10px solid #ffd700}
 .r-strip{display:flex;align-items:center;height:100%;gap:8px;padding-left:8px;will-change:transform}
 .r-item{
-flex:0 0132px;height:122px;background:linear-gradient(180deg,#231838,#160f26);
+flex:0 0 132px;height:122px;background:linear-gradient(180deg,#231838,#160f26);
 border:1px solid #382a58;border-bottom:4px solid #7c3aed;border-radius:11px;padding:7px;
 display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center
 }
@@ -227,7 +227,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:space-betw
 .tabs button{background:#211738;border:1px solid #372a56;color:#a898cc;padding:7px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
 .tabs button.active{background:#a855f7;border-color:#a855f7;color:#160326;box-shadow:0 0 14px rgba(168,85,247,.4)}
 .search{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #2c1f48;flex-wrap:wrap;align-items:center}
-.search input{flex:1 1130px;min-width:0;background:#0f0a1a;border:1px solid #342553;color:#fff;padding:8px 10px;border-radius:10px;font-size:13px;outline:none}
+.search input{flex:1 1 130px;min-width:0;background:#0f0a1a;border:1px solid #342553;color:#fff;padding:8px 10px;border-radius:10px;font-size:13px;outline:none}
 .search input#minP{flex:0 1 82px;max-width:86px}
 .search input:focus{border-color:#a855f7}
 .search button{flex:0 0 auto;background:#211738;border:1px solid #372a56;color:#fff;padding:8px 11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -245,7 +245,7 @@ min-width:0;box-shadow:0 6px 16px rgba(0,0,0,.35)
 @media(max-width:480px){
 .m-card{max-height:90vh;border-radius:14px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
-.search button#btnSellAll{flex:1 1100%;text-align:center}
+.search button#btnSellAll{flex:1 1 100%;text-align:center}
 }.grid{padding:12px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
 .card{
 background:linear-gradient(180deg,#231a38,#171028);border:1px solid #35275a;border-bottom:3px solid #7c3aed;
@@ -266,14 +266,13 @@ z-index:99;opacity:0;pointer-events:none;transition:.22s;
 box-shadow:0 12px 32px rgba(0,0,0,.65)
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(2px)}
-/* ===== ГИПЕРГРЕЙД (бонус-раунд) ===== */
 .k-card{max-width:400px;border-color:#6b5518;position:relative}
 .k-head{padding:14px 16px 0;text-align:center;font-weight:900;color:#ffd700;letter-spacing:1.5px;font-size:16px}
 .k-sub{display:block;font-size:10px;color:#c9b98a;letter-spacing:1px;margin-top:2px;font-weight:800}
 .k-win{position:absolute;top:52px;right:14px;background:linear-gradient(180deg,#3a2f10,#241c07);border:1px solid #f1c40f;color:#ffd700;font-weight:900;font-size:9px;letter-spacing:1px;padding:5px 12px;border-radius:12px;text-align:center;box-shadow:0 0 14px rgba(241,196,15,.35);z-index:6}
 .k-win b{display:block;font-size:17px;letter-spacing:0}
 .k-wrap{position:relative;width:264px;height:264px;margin:16px auto 4px}
-.k-wheel{position:absolute;inset:0;border-radius:50%;transition:transform 1.5s cubic-bezier(.18,.82,.22,1);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 5px rgba(0,0,0,.35);background:conic-gradient(from -22.5deg,#f3e3d3 0 45deg,#eed9c4 45deg 90deg,#f7f2e9 90deg 135deg,#efe8dc 135deg 180deg,#f0ead9180deg 225deg,#e7dfc9225deg 270deg,#f5d78e 270deg 315deg,#eec46f 315deg 360deg)}
+.k-wheel{position:absolute;inset:0;border-radius:50%;transition:transform 1.5s cubic-bezier(.18,.82,.22,1);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 5px rgba(0,0,0,.35);background:conic-gradient(from -22.5deg,#f3e3d3 0 45deg,#eed9c4 45deg 90deg,#f7f2e9 90deg 135deg,#efe8dc 135deg 180deg,#f0ead9 180deg 225deg,#e7dfc9 225deg 270deg,#f5d78e 270deg 315deg,#eec46f 315deg 360deg)}
 .k-lbl{position:absolute;inset:0;pointer-events:none}
 .k-lbl b{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;color:#2b2417}
 .k-pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid #ffd700;filter:drop-shadow(0 0 8px rgba(255,215,0,.9));z-index:5}
@@ -284,7 +283,6 @@ box-shadow:0 12px 32px rgba(0,0,0,.65)
 .k-prize img{width:70px;height:48px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}
 .kp-n{font-size:11px;font-weight:800;color:#efe9fa;max-width:230px;line-height:1.25}
 .kp-p{font-size:12px;font-weight:900;color:#c084fc;margin-top:2px}
-/* ===== АДМИН-ПАНЕЛЬ ===== */
 .adm-sec{background:rgba(20,13,36,.92);border:1px solid #3a2c5c;border-radius:12px;padding:12px}
 .adm-title{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#c084fc;margin-bottom:9px;text-transform:uppercase}
 .adm-row{display:flex;gap:6px;flex-wrap:wrap}
@@ -292,7 +290,7 @@ box-shadow:0 12px 32px rgba(0,0,0,.65)
 .adm-btn:hover{border-color:#a855f7;transform:translateY(-1px)}
 .adm-btn.gold{border-color:#f1c40f;color:#ffd700}
 .adm-btn.on{background:linear-gradient(180deg,#4a3d14,#2c230a);border-color:#f1c40f;color:#ffd700;box-shadow:0 0 12px rgba(241,196,15,.35)}
-.adm-input{flex:1 1110px;min-width:0;background:#0f0a1a;border:1px solid #342553;color:#fff;padding:9px 10px;border-radius:9px;font-size:13px;outline:none;font-weight:700}
+.adm-input{flex:1 1 110px;min-width:0;background:#0f0a1a;border:1px solid #342553;color:#fff;padding:9px 10px;border-radius:9px;font-size:13px;outline:none;font-weight:700}
 .adm-input:focus{border-color:#a855f7}
 .adm-danger{border-color:#7e2437;color:#ff8a80}
 .adm-danger:hover{border-color:#e74c3c}
@@ -459,9 +457,9 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <div class="adm-sec">
 <div class="adm-title">💰 Баланс</div>
 <div class="adm-row" id="admCoins">
-<button class="adm-btn" data-add="10000">+10000</button>
-<button class="adm-btn" data-add="100000">+100000</button>
-<button class="adm-btn" data-add="1000000">+1000000</button>
+<button class="adm-btn" data-add="10000">+10 000</button>
+<button class="adm-btn" data-add="100000">+100 000</button>
+<button class="adm-btn" data-add="1000000">+1 000 000</button>
 </div>
 <div class="adm-row" style="margin-top:8px">
 <input class="adm-input" id="admBalInp" type="number" placeholder="Точная сумма 🪙">
@@ -676,7 +674,6 @@ for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k];break}}
 p=Math.round(p*RATE*(0.72+((nextId*37)%75)/100));
 }
 if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
-if((s.name.indexOf("★")!==-1||/glove|wraps/i.test(s.name))&&p<5000){p=Math.max(6000,Math.round(p*1.4+(Math.random()*2000)));}
 loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
 });
 const ULTRA=[
@@ -763,24 +760,29 @@ const ABSOLUTE={n:"★ Souvenir AWP | Dragon Lore «ABSOLUTE ∞» #0000 (1 of 1
 const abase=loaded.find(x=>x.n.toLowerCase().indexOf(ABSOLUTE.q)!==-1)||loaded[0]||PRESET[6];
 if(abase)loaded.push({id:nextId++,n:ABSOLUTE.n,p:ABSOLUTE.p,c:"#ffd700",img:abase.img});
 items=PRESET.concat(loaded);
-items.forEach(function(x){
-  if((x.n.indexOf("★")!==-1||/glove|wraps/i.test(x.n))&&x.p<5000){
-    x.p=Math.max(6000,Math.round(x.p*1.5+(Math.random()*3000)));
-    if(x.p>=80000)x.c="#ffd700";else if(x.p>=15000)x.c="#eb4b4b";else x.c="#d32ce6";
-  }
+// ===== ПРАВИЛО: ножи и перчатки не могут стоить меньше 4000 =====
+(function applyKnifeGloveMinPrice(){
+function isKnifeOrGlove(name){
+const s=name.toLowerCase();
+if(s.indexOf("★")!==-1)return true;
+if(s.indexOf("knife")!==-1)return true;
+if(s.indexOf("gloves")!==-1)return true;
+if(s.indexOf("wraps")!==-1)return true;
+return false;
+}
+items.forEach(x=>{
+if(isKnifeOrGlove(x.n)&&x.p<4000){
+x.p=6000+Math.floor(Math.random()*94001);
+}
 });
+})();
 inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
 buildCasePools();
 drawSlots();renderCases();
 if(document.getElementById("modal").classList.contains("open"))drawBox();
 }).catch(()=>{});
 function fmt(n){return Number(n).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function fmtS(n){
-if(n>=1e12)return (n/1e12).toLocaleString("ru-RU",{maximumFractionDigits:2})+" трлн";
-if(n>=1e9)return (n/1e9).toLocaleString("ru-RU",{maximumFractionDigits:2})+" млрд";
-if(n>=1e6)return (n/1e6).toLocaleString("ru-RU",{maximumFractionDigits:2})+" млн";
-return fmt(n);
-}
+function fmtS(n){return fmt(n)}
 function toast(msg,ok){
 const t=document.getElementById("toast");t.textContent=msg;
 t.style.borderColor=ok===2?"#ffd700":(ok?"#a855f7":"#e74c3c");
@@ -1150,10 +1152,10 @@ if(!adminMode){godMode=false;freeCases=false;closeAdminModal();renderCases();}
 updAdminBtn();upd();sfxGold();
 toast(adminMode?"🛠️ РЕЖИМ АДМИНА ВКЛЮЧЁН — кнопка 🛠️ в меню сверху":"🛠️ Режим админа выключен",adminMode?2:true);
 }
-else if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30,000.00 🪙",true)}
+else if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30 000.00 🪙",true)}
 else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
 if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
-else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20,000.00 🪙",true)}
+else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20 000.00 🪙",true)}
 }else{sfxLose();toast("Неверный код!",false)}
 };
 document.getElementById("btnReset").onclick=()=>{
