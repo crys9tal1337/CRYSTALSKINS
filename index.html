@@ -654,6 +654,32 @@ const TOP={
 "★ sport gloves":1450,"★ specialist gloves":980,"★ driver gloves":760,"★ moto gloves":540,
 "★ hand wraps":480,"★ hydra gloves":290,"★ broken fang gloves":340,"★ bloodhound gloves":310
 };
+const BANDS={
+"Consumer":[4,40],
+"Industrial":[8,80],
+"Mil-Spec":[15,250],
+"Restricted":[100,1500],
+"Classified":[500,7000],
+"Covert":[2000,45000],
+"Contraband":[25000,500000]
+};
+function bandPrice(r,name,id){
+let b;
+const nl=name.toLowerCase();
+if(name.indexOf("★")===0){
+b=(nl.indexOf("gloves")!==-1||nl.indexOf("wraps")!==-1)?[18000,700000]:[12000,1200000];
+}else if(nl.indexOf("katowice 2014")!==-1){
+b=[200000,45000000];
+}else if(nl.indexOf("katowice 2015")!==-1){
+b=[50000,3000000];
+}else if(nl.indexOf("sticker")===0){
+b=[10,4000];
+}else{
+b=BANDS[r]||[30,5000];
+}
+const t=(((id*2654435761)>>>0)%1000)/1000;
+return Math.max(3,Math.round(b[0]*Math.pow(b[1]/b[0],t)));
+}
 const map={};PRESET.forEach(x=>map[x.n.toLowerCase()]=x);
 const loaded=new Array(),seen={};let nextId=100;
 data.forEach(s=>{
@@ -662,18 +688,19 @@ const key=s.name.toLowerCase();
 if(seen[key])return;seen[key]=1;
 if(map[key]){map[key].img=s.image;return}
 const r=(s.rarity&&s.rarity.name)||"";
-let p=1.5,c="#4b69ff";
-if(r.indexOf("Consumer")!==-1){p=0.35;c="#b0c3d9"}
-else if(r.indexOf("Industrial")!==-1){p=0.95;c="#5e98d9"}
-else if(r.indexOf("Mil-Spec")!==-1){p=2.8;c="#4b69ff"}
-else if(r.indexOf("Restricted")!==-1){p=11.5;c:"#8847ff"}
-else if(r.indexOf("Classified")!==-1){p=42.0;c:"#d32ce6"}
-else if(r.indexOf("Covert")!==-1){p=145.0;c:"#eb4b4b"}
-else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){p=890.0;c="#ffd700"}
+let c="#4b69ff";
+if(r.indexOf("Consumer")!==-1){c="#b0c3d9"}
+else if(r.indexOf("Industrial")!==-1){c="#5e98d9"}
+else if(r.indexOf("Mil-Spec")!==-1){c="#4b69ff"}
+else if(r.indexOf("Restricted")!==-1){c="#8847ff"}
+else if(r.indexOf("Classified")!==-1){c="#d32ce6"}
+else if(r.indexOf("Covert")!==-1){c="#eb4b4b"}
+else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){c="#ffd700"}
+let p=0;
 if(TOP[key]){p=TOP[key]*RATE}
 else{
-for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k];break}}
-p=Math.round(p*RATE*(0.72+((nextId*37)%75)/100));
+for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k]*RATE;break}}
+if(!p)p=bandPrice(r,s.name,nextId);
 }
 if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
 loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
@@ -692,16 +719,47 @@ ULTRA.forEach(u=>{
 const base=loaded.find(x=>x.n.toLowerCase().indexOf(u.q)!==-1)||loaded[0];
 if(base)loaded.push({id:nextId++,n:u.n,p:u.p,c:"#ffd700",img:base.img});
 });
-const TAGS=["StatTrak™ ","Souvenir ","★ Rare Pattern ","★ Collector's ","★ Tournament ","★ Float 0.000x ","★ Blue Gem ","★ Full Fade ","★ Ruby Edition ","★ Emerald Edition "];
+const TAGS=[
+{t:"StatTrak™ ",m:1.7},
+{t:"Souvenir ",m:2.6},
+{t:"★ Rare Pattern ",m:1.5},
+{t:"★ Collector's ",m:1.4},
+{t:"★ Tournament ",m:1.6},
+{t:"★ Float 0.000x ",m:1.9},
+{t:"★ Blue Gem ",m:2.4},
+{t:"★ Full Fade ",m:1.8},
+{t:"★ Ruby Edition ",m:2.2},
+{t:"★ Emerald Edition ",m:2.3}
+];
 const SUF=[" (Factory New)"," (Minimal Wear)"," [Tier-1]"," [Gold Foil]"," [Holo 2014]"," [1 of 1]"," [Pro Edition]"," [Custom]"," [Collector]"," [VIP]"];
 const src=loaded.filter(x=>x.img&&x.p>=150);
 for(let i=0;i<1000&&src.length;i++){
 const b=src[(i*7+Math.floor(i/10))%src.length];
-const tag=TAGS[i%TAGS.length],suf=SUF[Math.floor(i/10)%SUF.length];
-const mult=1.4+(i/1000)*18+((i*19)%12);
-const price=Math.min(9500000,Math.round(b.p*mult));
+const tg=TAGS[i%TAGS.length];
+const jitter=1+((i*19)%45)/100;
+const price=Math.min(12000000,Math.round(b.p*tg.m*jitter));
 const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":"#d32ce6");
-loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
+loaded.push({id:nextId++,n:tg.t+b.n+SUF[Math.floor(i/10)%SUF.length],p:price,c:col,img:b.img});
+}
+const MTAGS=["★ Mythic ","★ Immortal ","★ Divine ","★ Titan Holo ","★ iBUYPOWER ","★ 1 of 1 ","★ Diamond ","★ Legacy ","★ God-Tier ","★ Artifact "];
+const MSUF=[" [0.0000x]"," [4x Katowice 2014]"," [Museum Piece]"," [Unboxed #1]"," [Championship]"," [Crown Foil]"," [Apex]"," [Prestige]"," [Relic]"," [Supreme]"];
+const msrc=loaded.filter(x=>x.img&&x.p>=500);
+for(let i=0;i<1000&&msrc.length;i++){
+const b=msrc[(i*11+Math.floor(i/7))%msrc.length];
+const mult=1.15+((i*23)%90)/100;
+const price=Math.min(8000000,Math.round(b.p*mult));
+const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":"#d32ce6");
+loaded.push({id:nextId++,n:MTAGS[i%MTAGS.length]+b.n+MSUF[Math.floor(i/10)%MSUF.length],p:price,c:col,img:b.img});
+}
+const XTAGS=["(Float 0.001) ","(Float 0.004) ","(Pattern #100) ","(Pattern #387) ","(Low Float) ","(Max Fade) ","(Phase 2) ","(Phase 4) ","(Blue Gem) ","(Gold Gem) "];
+const XSUF=[" [Genesis]"," [Eclipse]"," [Nebula]"," [Aurora]"," [Zenith]"," [Relic 2013]"," [Holo 2013]"," [Signature]"," [Enchanted]"," [Immortalized]"];
+const xsrc=loaded.filter(x=>x.img&&x.p>=1000);
+for(let i=0;i<4000&&xsrc.length;i++){
+const b=xsrc[(i*17+Math.floor(i/13))%xsrc.length];
+const mult=1.05+((i*31)%60)/100;
+const price=Math.min(3000000,Math.round(b.p*mult));
+const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":(price>=5000?"#d32ce6":"#8847ff"));
+loaded.push({id:nextId++,n:XTAGS[i%XTAGS.length]+b.n+XSUF[Math.floor(i/10)%XSUF.length],p:price,c:col,img:b.img});
 }
 const MEGA=[
 {n:"★ Souvenir AWP | Dragon Lore (0.000001 #1 World)",p:100000000,q:"awp | dragon lore"},
@@ -717,28 +775,6 @@ MEGA.forEach(u=>{
 const base=loaded.find(x=>x.n.toLowerCase().indexOf(u.q)!==-1)||loaded[0];
 if(base)loaded.push({id:nextId++,n:u.n,p:u.p,c:"#ffd700",img:base.img});
 });
-const MTAGS=["★ Mythic ","★ Immortal ","★ Divine ","★ Titan Holo ","★ iBUYPOWER ","★ 1 of 1 ","★ Diamond ","★ Legacy ","★ God-Tier ","★ Artifact "];
-const MSUF=[" [0.0000x]"," [4x Katowice 2014]"," [Museum Piece]"," [Unboxed #1]"," [Championship]"," [Crown Foil]"," [Apex]"," [Prestige]"," [Relic]"," [Supreme]"];
-const msrc=loaded.filter(x=>x.img&&x.p>=500);
-for(let i=0;i<1000&&msrc.length;i++){
-const b=msrc[(i*11+Math.floor(i/7))%msrc.length];
-const tag=MTAGS[i%MTAGS.length],suf=MSUF[Math.floor(i/10)%MSUF.length];
-const mult=2.5+(i/1000)*45+((i*23)%25);
-const price=Math.min(92000000,Math.round(b.p*mult));
-const col=price>=250000?"#ffd700":"#eb4b4b";
-loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
-}
-const XTAGS=["★ Prime ","★ Ancient ","★ Eternal ","★ Cosmic ","★ Void ","★ Royal ","★ Dragon ","★ Phoenix ","★ Titan ","★ Omega "];
-const XSUF=[" [Genesis]"," [Eclipse]"," [Nebula]"," [Aurora]"," [Zenith]"," [Relic 2013]"," [Holo 2013]"," [Signature]"," [Enchanted]"," [Immortalized]"];
-const xsrc=loaded.filter(x=>x.img&&x.p>=1000);
-for(let i=0;i<4000&&xsrc.length;i++){
-const b=xsrc[(i*17+Math.floor(i/13))%xsrc.length];
-const tag=XTAGS[i%XTAGS.length],suf=XSUF[Math.floor(i/10)%XSUF.length];
-const tier=i/4000;
-const price=Math.min(950000000,Math.round(Math.pow(10,3+tier*6)*(0.75+((i*31)%50)/100)));
-const col=price>=100000000?"#ffd700":(price>=1000000?"#eb4b4b":(price>=50000?"#d32ce6":"#8847ff"));
-loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
-}
 const LEGEND=[
 {n:"★ Souvenir AWP | Dragon Lore «THE ONE» #0001 (1 of 1)",p:1000000000,q:"awp | dragon lore"},
 {n:"★ Karambit | Case Hardened «ABSOLUTE BLUE» #387 (1 of 1)",p:850000000,q:"★ karambit | case hardened"},
