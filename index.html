@@ -334,7 +334,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <button id="tabUpg" class="active">⚡ Апгрейд</button>
 <button id="tabCase">💼 Кейсы</button>
 </div>
-<div class="bal">💎 <b id="balEl">5,000.00</b> ₽</div>
+<div class="bal">💎 <b id="balEl">5 000,00</b> ₽</div>
 <div class="hd-btns">
 <select id="profSelect" style="background:#201736;color:#fff;border:1px solid #3a2c5c;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer"></select>
 <button class="btn-top" id="btnNewProf" title="Новый профиль">+👤</button>
@@ -351,7 +351,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <div class="wrap">
 <div id="viewUpg" class="view active">
 <div class="title">АПГРЕЙДЕР</div>
-<div class="sub">CRYSTALSKINS • 1 🪙 = 1 ₽</div>
+<div class="sub">CRYSTALSKINS • 1 ₽ = 1 ₽</div>
 <div class="wheel-box" id="wheelBox">
 <div class="ring" id="ring">
 <div class="ring-in">
@@ -410,7 +410,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
 <div>
 <b id="curCaseTitle" style="font-size:15px">Кейс «Новичок»</b>
-<span id="curCasePrice" style="color:#c084fc;font-weight:900;margin-left:8px">150.00 🪙</span>
+<span id="curCasePrice" style="color:#c084fc;font-weight:900;margin-left:8px">150.00 ₽</span>
 </div>
 <div class="case-cnt" id="caseCnt">
 <button data-c="1" class="active">x1</button>
@@ -440,7 +440,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 </div>
 <div class="search">
 <input id="q" placeholder="Поиск (AWP, Knife)...">
-<input id="minP" type="number" placeholder="От 🪙" style="max-width:78px">
+<input id="minP" type="number" placeholder="От ₽" style="max-width:78px">
 <button id="btnSort">Цена ↑</button>
 <button id="btnSellAll" style="background:#c0392b;border-color:#e74c3c;display:none">Продать всё</button>
 </div>
@@ -462,7 +462,7 @@ header.menu-open .hd-arrow{transform:rotate(180deg)}
 <button class="adm-btn" data-add="1000000">+1 000 000</button>
 </div>
 <div class="adm-row" style="margin-top:8px">
-<input class="adm-input" id="admBalInp" type="number" placeholder="Точная сумма 🪙">
+<input class="adm-input" id="admBalInp" type="number" placeholder="Точная сумма ₽">
 <button class="adm-btn gold" id="admBalSet" style="flex:0 0 auto">Установить</button>
 </div>
 </div>
@@ -529,29 +529,41 @@ const _get=Storage.prototype.getItem.bind(localStorage);
 const _rem=Storage.prototype.removeItem.bind(localStorage);
 const _str=JSON.stringify.bind(JSON);
 const _prs=JSON.parse.bind(JSON);
-let _lastTick=performance.now(), isPrompt=false;
+let _lastTick=Date.now(), isPrompt=false, _bgGrace=0;
 setInterval(()=>{
-if(isPrompt){_lastTick=performance.now();return;}
+if(isPrompt){_lastTick=Date.now();return;}
+const now=Date.now();
+const realDt=now-_lastTick;
+if(document.hidden||realDt>4500){
+_lastTick=now;
+_bgGrace=0;
+return;
+}
 const t0=performance.now();
 (function(){}).constructor("debugger")();
 const dt=performance.now()-t0;
-if(dt>150||t0-_lastTick>2500){
+if(dt>150){
+if(_bgGrace>0){_bgGrace--;_lastTick=now;return;}
 bal=5000;_lastSafeBal=5000;streak=0;combo=0;
 inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 try{_rem(SAVE_KEY)}catch(e){}
 upd();drawSlots();
 toast("Отладчик запрещён — прогресс сброшен!",false);
 }
-_lastTick=performance.now();
+_lastTick=now;
 },800);
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden)_bgGrace=3;
+document.getElementById("bgCrys").classList.toggle("paused",document.hidden);
+});
 Object.freeze(Math);
 let profiles=_prs(_get("crystalskins_profiles")||"null")||["Игрок 1"];
 let curProf=_get("crystalskins_cur_user")||profiles[0];
 if(!profiles.includes(curProf))curProf=profiles[0];
 let SAVE_KEY="crystalskins_rub_v3_"+curProf;
-const RATE=95;
+const RATE=1;
 const PRESET=[
-{id:1,n:"P250 | Sand Dune",p:45,c:"#b0c3d9"},
+{id:1,n:"P250 | Sand Dune",p:15,c:"#b0c3d9"},
 {id:2,n:"Glock-18 | Water Elemental",p:400,c:"#eb4b4b"},
 {id:3,n:"M4A4 | Magnesium",p:620,c:"#4b69ff"},
 {id:4,n:"M4A1-S | Nitro",p:930,c:"#8847ff"},
@@ -635,7 +647,6 @@ s.style.animationDelay=(-Math.random()*22)+"s";
 bg.appendChild(s);
 }
 })();
-document.addEventListener("visibilitychange",()=>{document.getElementById("bgCrys").classList.toggle("paused",document.hidden)});
 fetch(atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0J5TXlrZWwvQ1NHTy1BUEkvbWFpbi9wdWJsaWMvYXBpL2VuL3NraW5zLmpzb24=")).then(r=>r.json()).then(data=>{
 const TOP={
 "awp | dragon lore":4850,"awp | gungnir":4600,"awp | the prince":3200,"awp | medusa":2350,
@@ -660,19 +671,31 @@ const key=s.name.toLowerCase();
 if(seen[key])return;seen[key]=1;
 if(map[key]){map[key].img=s.image;return}
 const r=(s.rarity&&s.rarity.name)||"";
-let p=1.5,c="#4b69ff";
-if(r.indexOf("Consumer")!==-1){p=0.35;c="#b0c3d9"}
-else if(r.indexOf("Industrial")!==-1){p=0.95;c="#5e98d9"}
-else if(r.indexOf("Mil-Spec")!==-1){p=2.8;c="#4b69ff"}
-else if(r.indexOf("Restricted")!==-1){p=11.5;c="#8847ff"}
-else if(r.indexOf("Classified")!==-1){p=42.0;c="#d32ce6"}
-else if(r.indexOf("Covert")!==-1){p=145.0;c="#eb4b4b"}
-else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){p=890.0;c="#ffd700"}
-if(TOP[key]){p=TOP[key]*RATE}
-else{
-for(const k in TOP){if(key.indexOf(k)===0){p=TOP[k];break}}
-p=Math.round(p*RATE*(0.72+((nextId*37)%75)/100));
+let p=15,c="#4b69ff";
+if(r.indexOf("Consumer")!==-1){p=15;c="#b0c3d9"}
+else if(r.indexOf("Industrial")!==-1){p=45;c="#5e98d9"}
+else if(r.indexOf("Mil-Spec")!==-1){p=180;c="#4b69ff"}
+else if(r.indexOf("Restricted")!==-1){p=650;c="#8847ff"}
+else if(r.indexOf("Classified")!==-1){p=2500;c="#d32ce6"}
+else if(r.indexOf("Covert")!==-1){p=9500;c="#eb4b4b"}
+else if(r.indexOf("Contraband")!==-1||s.name.indexOf("★")!==-1){p=65000;c="#ffd700"}
+if(TOP[key]){
+p=TOP[key];
 }
+else{
+let foundBase=false;
+for(const k in TOP){
+if(key.indexOf(k)===0){
+p=Math.max(1,Math.round(TOP[k]*(0.72+((nextId*37)%75)/100)));
+foundBase=true;
+break;
+}
+}
+if(!foundBase){
+p=Math.max(1,Math.round(p*(0.72+((nextId*37)%75)/100)));
+}
+}
+p=Math.max(1,p);
 if(s.name.indexOf("★")!==-1||r.indexOf("Contraband")!==-1)c="#ffd700";
 loaded.push({id:nextId++,n:s.name,p:p,c:c,img:s.image});
 });
@@ -697,7 +720,7 @@ for(let i=0;i<1000&&src.length;i++){
 const b=src[(i*7+Math.floor(i/10))%src.length];
 const tag=TAGS[i%TAGS.length],suf=SUF[Math.floor(i/10)%SUF.length];
 const mult=1.4+(i/1000)*18+((i*19)%12);
-const price=Math.min(9500000,Math.round(b.p*mult));
+const price=Math.max(1,Math.min(9500000,Math.round(b.p*mult)));
 const col=price>=80000?"#ffd700":(price>=15000?"#eb4b4b":"#d32ce6");
 loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
 }
@@ -722,7 +745,7 @@ for(let i=0;i<1000&&msrc.length;i++){
 const b=msrc[(i*11+Math.floor(i/7))%msrc.length];
 const tag=MTAGS[i%MTAGS.length],suf=MSUF[Math.floor(i/10)%MSUF.length];
 const mult=2.5+(i/1000)*45+((i*23)%25);
-const price=Math.min(92000000,Math.round(b.p*mult));
+const price=Math.max(1,Math.min(92000000,Math.round(b.p*mult)));
 const col=price>=250000?"#ffd700":"#eb4b4b";
 loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
 }
@@ -733,7 +756,7 @@ for(let i=0;i<4000&&xsrc.length;i++){
 const b=xsrc[(i*17+Math.floor(i/13))%xsrc.length];
 const tag=XTAGS[i%XTAGS.length],suf=XSUF[Math.floor(i/10)%XSUF.length];
 const tier=i/4000;
-const price=Math.min(950000000,Math.round(Math.pow(10,3+tier*6)*(0.75+((i*31)%50)/100)));
+const price=Math.max(1,Math.min(950000000,Math.round(Math.pow(10,3+tier*6)*(0.75+((i*31)%50)/100))));
 const col=price>=100000000?"#ffd700":(price>=1000000?"#eb4b4b":(price>=50000?"#d32ce6":"#8847ff"));
 loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:col,img:b.img});
 }
@@ -753,14 +776,13 @@ for(let i=0;i<1000&&usrc.length;i++){
 const b=usrc[(i*19+Math.floor(i/11))%usrc.length];
 const tag=UTAGS[i%UTAGS.length],suf=USUF[Math.floor(i/10)%USUF.length];
 const t=i/1000;
-const price=Math.min(10000000000000,Math.round(Math.pow(10,8+t*5)*(1+((i*37)%25)/100)));
+const price=Math.max(1,Math.min(10000000000000,Math.round(Math.pow(10,8+t*5)*(1+((i*37)%25)/100))));
 loaded.push({id:nextId++,n:tag+b.n+suf,p:price,c:"#ffd700",img:b.img});
 }
 const ABSOLUTE={n:"★ Souvenir AWP | Dragon Lore «ABSOLUTE ∞» #0000 (1 of 1)",p:10000000000000,q:"awp | dragon lore"};
 const abase=loaded.find(x=>x.n.toLowerCase().indexOf(ABSOLUTE.q)!==-1)||loaded[0]||PRESET[6];
 if(abase)loaded.push({id:nextId++,n:ABSOLUTE.n,p:ABSOLUTE.p,c:"#ffd700",img:abase.img});
 items=PRESET.concat(loaded);
-// ===== ПРАВИЛО: ножи и перчатки не могут стоить меньше 4000 =====
 (function applyKnifeGloveMinPrice(){
 function isKnifeOrGlove(name){
 const s=name.toLowerCase();
@@ -775,6 +797,9 @@ if(isKnifeOrGlove(x.n)&&x.p<4000){
 x.p=6000+Math.floor(Math.random()*94001);
 }
 });
+})();
+(function ensureMinPrice(){
+items.forEach(x=>{x.p=Math.max(1,x.p)});
 })();
 inv.forEach(x=>{const m=items.find(k=>k.n.toLowerCase()===x.n.toLowerCase());if(m&&m.img)x.img=m.img});
 buildCasePools();
@@ -912,16 +937,16 @@ const hl=document.getElementById("histList");hl.innerHTML="";
 if(!stats.hist.length)hl.innerHTML='<div style="font-size:11px;color:#7a6b9c">Пока пусто — сделай первый апгрейд</div>';
 stats.hist.forEach(h=>{
 const r=document.createElement("div");r.className="h-row"+(h.ok?"":" bad");
-r.innerHTML=`<span>${h.from} → <b>${h.to}</b></span><b style="color:${h.ok?"#c084fc":"#e74c3c"}">${h.ok?"+"+fmtS(h.price)+" 🪙":"Сгорело"}</b>`;
+r.innerHTML=`<span>${h.from} → <b>${h.to}</b></span><b style="color:${h.ok?"#c084fc":"#e74c3c"}">${h.ok?"+"+fmtS(h.price)+" ₽":"Сгорело"}</b>`;
 hl.appendChild(r);
 });
 save();
 }
 function drawSlots(){
-document.getElementById("pLeft").textContent=left?fmtS(left.p)+" 🪙":"";
+document.getElementById("pLeft").textContent=left?fmtS(left.p)+" ₽":"";
 document.getElementById("nLeft").textContent=left?left.n:"Выберите скин из инвентаря";
 const iL=document.getElementById("iLeft");iL.innerHTML="";iL.appendChild(left?makePic(left):Object.assign(document.createElement("span"),{className:"slot-ph",textContent:"🔫"}));
-document.getElementById("pRight").textContent=right?fmtS(right.p)+" 🪙":"";
+document.getElementById("pRight").textContent=right?fmtS(right.p)+" ₽":"";
 document.getElementById("nRight").textContent=right?right.n:"Выберите желаемый скин";
 const iR=document.getElementById("iRight");iR.innerHTML="";iR.appendChild(right?makePic(right):Object.assign(document.createElement("span"),{className:"slot-ph",textContent:"🎯"}));
 const chEl=document.getElementById("ch"),wb=document.getElementById("wheelBox"),stSub=document.getElementById("stSub");
@@ -1008,7 +1033,7 @@ const x=winItem?(i===winIdx?winItem:pool[Math.floor(Math.random()*pool.length)])
 const it=document.createElement("div");it.className="r-item";it.style.borderBottomColor=x.c;
 it.appendChild(makePic(x));
 const sp=document.createElement("span");sp.textContent=x.n;
-const pr=document.createElement("b");pr.textContent=fmtS(x.p)+" 🪙";
+const pr=document.createElement("b");pr.textContent=fmtS(x.p)+" ₽";
 it.append(sp,pr);st.appendChild(it);
 }
 wrap.append(pin,st);
@@ -1018,12 +1043,12 @@ function renderCases(){
 const cg=document.getElementById("casesGrid");cg.innerHTML="";
 CASES.forEach(c=>{
 const el=document.createElement("div");el.className="case-card"+(selCase.id===c.id?" sel":"");
-el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmtS(getCasePrice(c))} 🪙</div>`;
+el.innerHTML=`<div class="case-ico">${c.ico}</div><div class="case-nm">${c.n}</div><div class="case-pr">${fmtS(getCasePrice(c))} ₽</div>`;
 el.onclick=()=>{if(busy)return;sfxClick();selCase=c;renderCases();setTimeout(()=>{window.scrollTo(0,0);document.getElementById("caseArena").scrollIntoView({behavior:"smooth",block:"start"})},30)};
 cg.appendChild(el);
 });
 const totalP=getCasePrice(selCase)*caseCount;
-const priceTxt=freeCases?"FREE 🆓":fmtS(totalP)+" 🪙";
+const priceTxt=freeCases?"FREE 🆓":fmtS(totalP)+" ₽";
 document.getElementById("curCaseTitle").textContent=selCase.n;
 document.getElementById("curCasePrice").textContent=priceTxt;
 document.getElementById("openCaseBtn").textContent="📦 ОТКРЫТЬ "+(caseCount>1?caseCount+" КЕЙСА":"КЕЙС")+" ("+priceTxt+")";
@@ -1031,7 +1056,7 @@ document.querySelectorAll("#caseCnt button").forEach(b=>b.classList.toggle("acti
 const pool=getCasePool(selCase),cd=document.getElementById("caseDrops");cd.innerHTML="";
 pool.forEach(x=>{
 const d=document.createElement("div");d.className="card";d.style.borderBottomColor=x.c;
-d.innerHTML=`<div style="font-size:11px;font-weight:800;color:#c084fc">${fmtS(x.p)} 🪙</div>`;
+d.innerHTML=`<div style="font-size:11px;font-weight:800;color:#c084fc">${fmtS(x.p)} ₽</div>`;
 const pic=document.createElement("div");pic.className="card-pic";pic.appendChild(makePic(x));
 const nm=document.createElement("div");nm.style.cssText="font-size:10px;font-weight:700";nm.textContent=x.n;
 d.append(pic,nm);cd.appendChild(d);
@@ -1047,7 +1072,7 @@ document.getElementById("openCaseBtn").onclick=function(){
 if(busy)return;
 const totalP=getCasePrice(selCase)*caseCount;
 const cost=freeCases?0:totalP;
-if(bal<cost)return toast("Недостаточно коинов!",false);
+if(bal<cost)return toast("Недостаточно средств!",false);
 busy=true;document.getElementById("openCaseBtn").disabled=true;
 bal-=cost;upd();
 const pool=getCasePool(selCase),stack=document.getElementById("rStack");
@@ -1080,8 +1105,8 @@ sumWin+=l.winItem.p;
 if(l.winItem.p>stats.best)stats.best=l.winItem.p;
 });
 upd();
-if(sumWin>=totalP*1.3){sfxGold();spawnSparks("gold");toast("🔥 ДРОП НА "+fmtS(sumWin)+" 🪙 ("+caseCount+" шт.)",2)}
-else{sfxWin();spawnSparks("win");toast("Выпало на "+fmtS(sumWin)+" 🪙 ("+caseCount+" шт.)",true)}
+if(sumWin>=totalP*1.3){sfxGold();spawnSparks("gold");toast("🔥 ДРОП НА "+fmtS(sumWin)+" ₽ ("+caseCount+" шт.)",2)}
+else{sfxWin();spawnSparks("win");toast("Выпало на "+fmtS(sumWin)+" ₽ ("+caseCount+" шт.)",true)}
 }
 }
 requestAnimationFrame(rollFrame);
@@ -1100,7 +1125,7 @@ function renderChunk(){
 const g=document.getElementById("grid"),part=visList.slice(g.children.length,visLim);
 part.forEach(x=>{
 const d=document.createElement("div");d.className="card";d.style.borderBottomColor=x.c;
-d.innerHTML=`<div style="font-size:12px;font-weight:800">${fmtS(x.p)} 🪙</div>`;
+d.innerHTML=`<div style="font-size:12px;font-weight:800">${fmtS(x.p)} ₽</div>`;
 const pic=document.createElement("div");pic.className="card-pic";pic.appendChild(makePic(x));
 const nm=document.createElement("div");nm.style.cssText="font-size:11px;font-weight:700";nm.textContent=x.n;
 const btns=document.createElement("div");btns.className="card-btns";
@@ -1117,7 +1142,7 @@ if(sa){
 if(tab==="inv"&&inv.length){
 const sum=inv.reduce((a,x)=>a+x.p,0);
 sa.style.display="inline-block";
-sa.textContent="Продать всё ("+fmtS(sum)+" 🪙)";
+sa.textContent="Продать всё ("+fmtS(sum)+" ₽)";
 }else{
 sa.style.display="none";
 }
@@ -1135,7 +1160,7 @@ document.getElementById("grid").onclick=function(e){
 const b=e.target.closest("button");if(!b)return;sfxClick();const a=b.dataset.a,i=+b.dataset.i;
 if(a==="L"){left=inv.find(x=>x.uid===i);if(right&&right.p<=left.p)right=null;closeBox();drawSlots()}
 if(a==="R"){const f=items.find(x=>x.id===i);if(left&&f.p<=left.p)return toast("Нужен скин дороже",false);right=f;closeBox();drawSlots()}
-if(a==="B"){const f=items.find(x=>x.id===i);if(bal<f.p)return toast("Мало коинов",false);bal-=f.p;inv.push(Object.assign({uid:++uid},f));upd();drawBox();toast("Куплено!",true)}
+if(a==="B"){const f=items.find(x=>x.id===i);if(bal<f.p)return toast("Мало средств",false);bal-=f.p;inv.push(Object.assign({uid:++uid},f));upd();drawBox();toast("Куплено!",true)}
 if(a==="S"){const idx=inv.findIndex(x=>x.uid===i);if(idx<0)return;if(left&&left.uid===i)left=null;_allowInc=inv[idx].p;bal+=inv[idx].p;inv.splice(idx,1);upd();drawBox();drawSlots();toast("Продано!",true)}
 };
 document.getElementById("btnSnd").onclick=()=>{sndOn=!sndOn;if(sndOn)sfxClick();upd()};
@@ -1143,7 +1168,7 @@ document.getElementById("btnAdd").onclick=()=>{
 sfxClick();
 isPrompt=true;
 const v=prompt("Введите код пополнения:");
-isPrompt=false;_lastTick=performance.now();
+isPrompt=false;_lastTick=Date.now();
 if(v===null)return;
 const c=v.trim().toUpperCase();
 if(c==="OFFLINE2012"){
@@ -1152,14 +1177,16 @@ if(!adminMode){godMode=false;freeCases=false;closeAdminModal();renderCases();}
 updAdminBtn();upd();sfxGold();
 toast(adminMode?"🛠️ РЕЖИМ АДМИНА ВКЛЮЧЁН — кнопка 🛠️ в меню сверху":"🛠️ Режим админа выключен",adminMode?2:true);
 }
-else if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30 000.00 🪙",true)}
+else if(c==="@2012"){_allowInc=30000;bal+=30000;upd();sfxWin();toast("Код принят! +30 000.00 ₽",true)}
 else if(c==="NEKRO"||c==="KOT"||c==="VILE"){
 if(usedCodes.indexOf(c)!==-1){sfxLose();toast("Код "+c+" уже использован!",false)}
-else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20 000.00 🪙",true)}
+else{usedCodes.push(c);_allowInc=20000;bal+=20000;upd();sfxWin();toast("Код принят! +20 000.00 ₽",true)}
 }else{sfxLose();toast("Неверный код!",false)}
 };
 document.getElementById("btnReset").onclick=()=>{
-if(busy)return;sfxClick();bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;combo=0;usedCodes=new Array();
+if(busy)return;sfxClick();
+if(!confirm("Вы уверены, что хотите сбросить весь прогресс? Это действие нельзя отменить!"))return;
+bal=5000;_lastSafeBal=5000;_allowInc=0;uid=20;left=null;right=null;streak=0;combo=0;usedCodes=new Array();
 inv=[Object.assign({uid:1},PRESET[2]),Object.assign({uid:2},PRESET[3])];
 stats={total:0,wins:0,best:0,hist:new Array()};
 try{localStorage.removeItem(SAVE_KEY)}catch(e){}
@@ -1194,7 +1221,7 @@ function closeAdminModal(){
 document.getElementById("adminModal").classList.remove("open");
 syncHeader();
 }
-function addCoins(n){_allowInc+=n;bal+=n;upd();sfxWin();toast("+"+fmt(n)+" 🪙",true)}
+function addCoins(n){_allowInc+=n;bal+=n;upd();sfxWin();toast("+"+fmt(n)+" ₽",true)}
 function giveByKw(kw){
 const cand=items.filter(x=>x.n.toLowerCase().indexOf(kw)!==-1);
 if(!cand.length)return toast("Предмет не найден",false);
@@ -1235,7 +1262,7 @@ function showPrize(x,cur){
 prizeEl.innerHTML="";
 if(x.img){const im=document.createElement("img");im.src=x.img;prizeEl.appendChild(im)}
 const box=document.createElement("div");
-box.innerHTML='<div class="kp-n">'+x.n+'</div><div class="kp-p">≈ '+fmtS(cur)+" 🪙</div>";
+box.innerHTML='<div class="kp-n">'+x.n+'</div><div class="kp-p">≈ '+fmtS(cur)+" ₽</div>";
 prizeEl.appendChild(box);
 }
 showPrize(base,base.p);
@@ -1283,7 +1310,7 @@ document.getElementById("admBalSet").onclick=()=>{
 const v=parseFloat(String(document.getElementById("admBalInp").value).replace(",","."));
 if(isNaN(v)||v<0)return toast("Некорректная сумма",false);
 const nv=Math.min(v,1e13);const diff=nv-bal;if(diff>0)_allowInc+=diff;
-bal=nv;upd();sfxWin();toast("Баланс установлен: "+fmtS(bal)+" 🪙",true);
+bal=nv;upd();sfxWin();toast("Баланс установлен: "+fmtS(bal)+" ₽",true);
 document.getElementById("admBalInp").value="";
 };
 document.getElementById("admGive").onclick=e=>{
@@ -1317,7 +1344,7 @@ if(busy)return;
 sfxClick();
 isPrompt=true;
 const name=prompt("Введите имя нового профиля (до 15 символов):");
-isPrompt=false;_lastTick=performance.now();
+isPrompt=false;_lastTick=Date.now();
 if(!name)return;
 const clean=name.trim().slice(0,15);
 if(!clean)return;
@@ -1339,7 +1366,7 @@ if(busy)return;
 sfxClick();
 isPrompt=true;
 const name=prompt("Новое имя для профиля «"+curProf+"» (до 15 символов):",curProf);
-isPrompt=false;_lastTick=performance.now();
+isPrompt=false;_lastTick=Date.now();
 if(!name)return;
 const clean=name.trim().slice(0,15);
 if(!clean||clean===curProf)return;
@@ -1362,7 +1389,7 @@ sfxClick();
 if(profiles.length<=1){toast("Нельзя удалить единственный профиль!",false);return;}
 isPrompt=true;
 const ok=confirm("Удалить профиль «"+curProf+"» и весь его прогресс?");
-isPrompt=false;_lastTick=performance.now();
+isPrompt=false;_lastTick=Date.now();
 if(!ok)return;
 try{_rem(SAVE_KEY)}catch(e){}
 profiles=profiles.filter(p=>p!==curProf);
@@ -1389,10 +1416,10 @@ document.getElementById("btnSort").onclick=()=>{sfxClick();sortAsc=!sortAsc;docu
 document.getElementById("btnSellAll").onclick=()=>{
 if(busy||!inv.length)return;
 const sum=inv.reduce((a,x)=>a+x.p,0);
-if(!confirm("Продать все скины ("+inv.length+" шт.) за "+fmtS(sum)+" 🪙?"))return;
+if(!confirm("Продать все скины ("+inv.length+" шт.) за "+fmtS(sum)+" ₽?"))return;
 sfxWin();_allowInc=sum;bal+=sum;;inv=new Array();left=null;right=null;
 upd();drawBox();drawSlots();
-toast("Продано всё на "+fmtS(sum)+" 🪙",true);
+toast("Продано всё на "+fmtS(sum)+" ₽",true);
 };
 function toggleFast(){sfxClick();fast=!fast;document.getElementById("fBtn").className=fast?"btn-fast on":"btn-fast";document.getElementById("fCaseBtn").className=fast?"btn-fast on":"btn-fast"}
 document.getElementById("fBtn").onclick=toggleFast;
